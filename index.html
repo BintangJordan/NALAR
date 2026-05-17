@@ -1,0 +1,1615 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0"/>
+<title>NALAR — Kisah Raka</title>
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,700;0,9..144,900;1,9..144,400;1,9..144,700&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+<style>
+/* ══════════════════════════════════
+   TOKENS
+══════════════════════════════════ */
+:root{
+  --bg:#0f0d0a; --c1:#171410; --c2:#1f1b15; --c3:#27231b;
+  --b1:#302a20; --b2:#3e362a;
+  --tx:#ede6d8; --mu:#706050; --mu2:#a09080;
+  --gold:#d4942a; --gold2:#f0b040;
+  --grn:#4ea870; --red:#c84040; --ylw:#c8a030;
+  --rat-c:#4a8ec0; --imp-c:#c85050;
+
+  /* theme — overridden by JS */
+  --tbg:var(--bg);
+  --tc1:var(--c1); --tc2:var(--c2);
+  --tb1:var(--b1);
+  --ttx:var(--tx);
+  --tacc:var(--gold);
+  --tvig:rgba(0,0,0,0);
+  --tglow:rgba(0,0,0,0);
+}
+
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+
+body{
+  background:var(--tbg);
+  color:var(--ttx);
+  font-family:'DM Sans',sans-serif;
+  min-height:100vh;
+  display:flex;align-items:flex-start;justify-content:center;
+  padding:20px 14px 80px;
+  transition:background 1.4s,color .9s;
+  overflow-x:hidden;
+  position:relative;
+}
+body::before{
+  content:'';position:fixed;inset:0;
+  background:radial-gradient(ellipse at center,transparent 35%,var(--tvig) 100%);
+  pointer-events:none;z-index:0;transition:background 1.6s;
+}
+
+#app{width:100%;max-width:540px;position:relative;z-index:1;display:flex;flex-direction:column;gap:0}
+
+/* ══════════════════════════════════
+   SCREENS
+══════════════════════════════════ */
+.scr{display:none;flex-direction:column;gap:12px}
+.scr.on{display:flex;animation:rise .4s cubic-bezier(.16,1,.3,1)}
+@keyframes rise{from{opacity:0;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+
+/* ══════════════════════════════════
+   TITLE
+══════════════════════════════════ */
+.t-eye{font-size:11px;letter-spacing:.2em;text-transform:uppercase;color:var(--mu);padding-top:6px}
+.t-logo{font-family:'Fraunces',serif;font-size:clamp(80px,22vw,124px);font-weight:900;color:var(--gold);line-height:.82;letter-spacing:-4px;text-shadow:0 0 80px rgba(212,148,42,.22)}
+.t-sub{font-family:'Fraunces',serif;font-size:clamp(14px,3.8vw,18px);font-style:italic;color:var(--mu2);margin-top:6px}
+.t-card{background:var(--c1);border:1px solid var(--b1);border-radius:16px;padding:22px 20px;display:flex;flex-direction:column;gap:16px}
+.t-desc{font-size:14px;line-height:1.78;color:var(--mu2)}
+.t-desc strong{color:var(--tx);font-weight:600}
+.cgrid{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.cchip{background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:10px 12px}
+.cname{font-size:13px;font-weight:600;color:var(--tx)}
+.crole{font-size:11px;color:var(--mu);margin-top:2px;line-height:1.4}
+.mrow{display:flex;gap:7px;flex-wrap:wrap}
+.mtag{font-size:11px;letter-spacing:.07em;text-transform:uppercase;padding:5px 10px;border-radius:20px;border:1px solid var(--b2);color:var(--mu)}
+.sbtn{
+  background:var(--gold);color:#0f0d0a;border:none;border-radius:12px;
+  padding:16px;font-family:'DM Sans',sans-serif;font-size:15px;font-weight:700;
+  letter-spacing:.05em;text-transform:uppercase;cursor:pointer;
+  width:100%;min-height:52px;position:relative;z-index:10;
+  -webkit-appearance:none;display:block;
+}
+.sbtn:active{opacity:.85;transform:scale(.98)}
+
+/* ══════════════════════════════════
+   HUD
+══════════════════════════════════ */
+.hud{background:var(--tc1);border:1px solid var(--tb1);border-radius:14px;padding:12px 16px;display:flex;flex-direction:column;gap:9px;transition:background 1.4s,border-color 1.4s;position:relative;overflow:hidden}
+.hud::after{content:'';position:absolute;inset:0;background:var(--tglow);pointer-events:none;transition:background 1.6s;border-radius:14px}
+.hud-top{display:flex;align-items:center;justify-content:space-between}
+.hud-ch{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+.hud-tag{font-size:11px;letter-spacing:.09em;text-transform:uppercase;color:var(--tacc);border:1px solid var(--tacc);padding:3px 9px;border-radius:20px;opacity:.6;transition:color 1.4s,border-color 1.4s}
+.stat-g{display:grid;grid-template-columns:1fr 1fr;gap:7px 14px}
+.stat-i{display:flex;flex-direction:column;gap:4px}
+.stat-h{display:flex;justify-content:space-between;align-items:center}
+.stat-l{font-size:10px;text-transform:uppercase;letter-spacing:.09em;color:var(--mu)}
+.stat-v{font-size:12px;font-weight:700;transition:color .7s}
+.stat-t{height:5px;background:var(--b2);border-radius:99px;overflow:hidden}
+.stat-f{height:100%;border-radius:99px;transition:width .75s cubic-bezier(.4,0,.2,1),background .75s}
+#mental-bar{height:6px}
+.mindic{display:none;font-size:10.5px;letter-spacing:.07em;padding:5px 10px;border-radius:6px;text-align:center;font-weight:600;margin-top:1px}
+
+/* ══════════════════════════════════
+   SCENE CARD
+══════════════════════════════════ */
+.scard{background:var(--tc1);border:1px solid var(--tb1);border-radius:14px;overflow:hidden;transition:background 1.4s,border-color 1.4s,box-shadow 1.4s}
+.scard.shake{animation:shake .45s ease}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-5px)}40%{transform:translateX(5px)}60%{transform:translateX(-4px)}80%{transform:translateX(3px)}}
+.shdr{padding:13px 17px 11px;border-bottom:1px solid var(--tb1);display:flex;align-items:center;gap:10px;transition:border-color 1.4s}
+.sico{width:36px;height:36px;border-radius:8px;background:var(--c2);border:1px solid var(--b2);display:flex;align-items:center;justify-content:center;font-size:16px;flex-shrink:0}
+.splace{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu)}
+.swho{font-size:13.5px;font-weight:600;margin-top:2px;transition:color .9s}
+.sbody{padding:17px;font-size:14px;line-height:1.84;color:#b0a898;transition:color .9s}
+.sbody p+p{margin-top:10px}
+.sbody strong{color:var(--ttx);font-weight:600;transition:color .9s}
+.sbody em{color:var(--tacc);font-style:italic;transition:color .9s}
+.hl{margin:12px 0 2px;padding:11px 14px;background:var(--c2);border-left:3px solid var(--gold);border-radius:0 8px 8px 0;font-size:13px;color:var(--tx);line-height:1.65}
+.hl.g{border-left-color:var(--grn)}.hl.r{border-left-color:var(--red)}.hl.b{border-left-color:var(--rat-c)}
+
+/* ══════════════════════════════════
+   CHAT FORMAT
+══════════════════════════════════ */
+.chat-wrap{display:flex;flex-direction:column;gap:8px;padding:4px 0}
+.chat-msg{display:flex;flex-direction:column;gap:3px;max-width:80%}
+.chat-msg.them{align-self:flex-start}
+.chat-msg.me{align-self:flex-end;align-items:flex-end}
+.chat-name{font-size:10px;text-transform:uppercase;letter-spacing:.08em;color:var(--mu);padding:0 4px}
+.chat-bubble{padding:10px 13px;border-radius:14px;font-size:13.5px;line-height:1.6}
+.chat-msg.them .chat-bubble{background:var(--c2);border:1px solid var(--b1);border-radius:14px 14px 14px 4px;color:var(--mu2)}
+.chat-msg.me .chat-bubble{background:rgba(212,148,42,.15);border:1px solid rgba(212,148,42,.3);border-radius:14px 14px 4px 14px;color:var(--tx)}
+.chat-msg.them .chat-bubble em,.chat-msg.me .chat-bubble em{color:var(--tacc);font-style:italic}
+.chat-msg.them .chat-bubble strong{color:var(--tx)}
+.chat-time{font-size:10px;color:var(--mu);padding:0 4px}
+.chat-read{font-size:10px;color:var(--rat-c);padding:0 4px}
+
+/* ══════════════════════════════════
+   RECEIPT FORMAT
+══════════════════════════════════ */
+.receipt{background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:14px 15px;font-family:monospace;font-size:12.5px;line-height:1.8;color:var(--mu2)}
+.receipt-title{font-family:'DM Sans',sans-serif;font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin-bottom:8px;padding-bottom:8px;border-bottom:1px dashed var(--b2)}
+.receipt-row{display:flex;justify-content:space-between;gap:8px}
+.receipt-row.bad{color:var(--red)}
+.receipt-row.good{color:var(--grn)}
+.receipt-row.total{color:var(--tx);font-weight:600;border-top:1px dashed var(--b2);margin-top:6px;padding-top:6px}
+
+/* ══════════════════════════════════
+   NOTIF POPUP
+══════════════════════════════════ */
+.notif-card{
+  background:var(--c1);border:1px solid rgba(212,148,42,.4);
+  border-radius:13px;padding:13px 15px;
+  display:flex;gap:11px;align-items:flex-start;
+  animation:notif-in .35s cubic-bezier(.16,1,.3,1);
+  box-shadow:0 4px 24px rgba(0,0,0,.4);
+}
+@keyframes notif-in{from{opacity:0;transform:translateY(-8px) scale(.95)}to{opacity:1;transform:translateY(0) scale(1)}}
+.notif-ico{font-size:22px;flex-shrink:0}
+.notif-app{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:700;margin-bottom:2px}
+.notif-txt{font-size:13px;color:var(--mu2);line-height:1.5}
+.notif-txt strong{color:var(--tx)}
+.notif-dismiss{font-size:11px;color:var(--mu);margin-top:6px;cursor:pointer;text-decoration:underline;display:inline-block}
+
+/* ══════════════════════════════════
+   MONEY COUNTER ANIMATION
+══════════════════════════════════ */
+.money-display{
+  text-align:center;padding:18px 0 10px;
+}
+.money-label{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:var(--mu);margin-bottom:6px}
+.money-amount{
+  font-family:'Fraunces',serif;font-size:clamp(32px,9vw,48px);font-weight:700;
+  transition:color .6s;
+}
+.money-amount.positive{color:var(--grn)}
+.money-amount.negative{color:var(--red)}
+.money-change{font-size:13px;font-weight:600;margin-top:4px;opacity:.7}
+
+/* ══════════════════════════════════
+   TIMER (untuk momen kritis)
+══════════════════════════════════ */
+.timer-wrap{
+  display:flex;flex-direction:column;align-items:center;gap:6px;
+  padding:8px 0 4px;
+}
+.timer-label{font-size:11px;text-transform:uppercase;letter-spacing:.1em;color:var(--red);font-weight:700}
+.timer-bar-track{height:6px;background:var(--b2);border-radius:99px;overflow:hidden;width:100%}
+.timer-bar-fill{height:100%;border-radius:99px;background:var(--red);transition:width .1s linear}
+.timer-seconds{font-size:11px;color:var(--mu);font-variant-numeric:tabular-nums}
+
+/* ══════════════════════════════════
+   THOUGHT BUBBLE
+══════════════════════════════════ */
+.thought{border-radius:13px;padding:13px 15px;display:flex;gap:10px;align-items:flex-start;border:1px solid;position:relative}
+.thought::after{content:'';position:absolute;bottom:-7px;left:22px;width:10px;height:10px;border-radius:50%}
+.thought.rm{background:rgba(74,142,192,.08);border-color:rgba(74,142,192,.2)}
+.thought.rm::after{background:rgba(74,142,192,.08)}
+.thought.im{background:rgba(200,80,80,.08);border-color:rgba(200,80,80,.2)}
+.thought.im::after{background:rgba(200,80,80,.08)}
+.thought.im.deep{background:rgba(200,50,50,.14);border-color:rgba(220,60,60,.35);animation:pulse-r 2.2s infinite}
+@keyframes pulse-r{0%,100%{box-shadow:0 0 0 0 rgba(200,72,72,.18)}50%{box-shadow:0 0 14px 4px rgba(200,72,72,.12)}}
+.th-ico{font-size:18px;flex-shrink:0;margin-top:1px}
+.th-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.11em;font-weight:700}
+.thought.rm .th-lbl{color:var(--rat-c)}.thought.im .th-lbl{color:var(--imp-c)}
+.th-txt{font-size:13px;line-height:1.65;font-style:italic;margin-top:3px}
+.thought.rm .th-txt{color:#8abcd8}.thought.im .th-txt{color:#d89898}
+.thought.im.deep .th-txt{color:#f0a0a0}
+
+/* ══════════════════════════════════
+   RATIONALIZE
+══════════════════════════════════ */
+.ratbox{background:rgba(192,160,40,.07);border:1px solid rgba(192,160,40,.2);border-radius:10px;padding:10px 13px;display:flex;gap:8px;align-items:flex-start;animation:rise .35s ease}
+.rb-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--ylw);font-weight:700;margin-bottom:3px}
+.rb-txt{font-size:12.5px;line-height:1.6;color:#c8b060;font-style:italic}
+
+/* ══════════════════════════════════
+   CHOICES — CORE FIX
+══════════════════════════════════ */
+.cwrap{display:flex;flex-direction:column;gap:9px;position:relative;z-index:10}
+.cbtn{
+  /* reset */
+  -webkit-appearance:none;appearance:none;
+  display:flex;align-items:flex-start;gap:10px;
+  width:100%;min-height:54px;
+  padding:14px 16px;
+  border-radius:12px;
+  font-family:'DM Sans',sans-serif;font-size:13.5px;font-weight:500;
+  text-align:left;line-height:1.55;
+  cursor:pointer;
+  position:relative;z-index:10;
+  /* theme */
+  background:var(--tc1);
+  color:var(--ttx);
+  border:2px solid var(--tb1);
+  transition:border-color .18s,background .18s,transform .12s,box-shadow .18s;
+  /* prevent ghost clicks */
+  touch-action:manipulation;
+  user-select:none;
+  -webkit-user-select:none;
+}
+.cbtn .ci{font-size:19px;flex-shrink:0;margin-top:1px}
+.cbtn .ctxt{display:flex;flex-direction:column;gap:3px}
+.cbtn .csub{font-size:11.5px;color:var(--mu);font-style:italic}
+
+/* COLORED BORDERS — restored */
+.cbtn.safe{border-color:rgba(78,168,112,.35)}
+.cbtn.danger{border-color:rgba(200,64,64,.3)}
+.cbtn.neutral{border-color:var(--tb1)}
+
+/* ACTIVE STATES — mobile-friendly */
+.cbtn.safe:active,.cbtn.safe:focus{
+  border-color:var(--grn);
+  background:rgba(78,168,112,.1);
+  transform:translateX(4px);
+  box-shadow:inset 3px 0 0 var(--grn);
+  outline:none;
+}
+.cbtn.danger:active,.cbtn.danger:focus{
+  border-color:var(--red);
+  background:rgba(200,64,64,.1);
+  transform:translateX(4px);
+  box-shadow:inset 3px 0 0 var(--red);
+  outline:none;
+}
+.cbtn.neutral:active,.cbtn.neutral:focus{
+  border-color:var(--gold);
+  background:rgba(212,148,42,.1);
+  transform:translateX(4px);
+  box-shadow:inset 3px 0 0 var(--gold);
+  outline:none;
+}
+
+/* HOVER — desktop only */
+@media(hover:hover){
+  .cbtn.safe:hover{border-color:var(--grn);background:rgba(78,168,112,.08);transform:translateX(3px);box-shadow:inset 3px 0 0 var(--grn)}
+  .cbtn.danger:hover{border-color:var(--red);background:rgba(200,64,64,.08);transform:translateX(3px);box-shadow:inset 3px 0 0 var(--red)}
+  .cbtn.neutral:hover{border-color:var(--gold);background:rgba(212,148,42,.08);transform:translateX(3px);box-shadow:inset 3px 0 0 var(--gold)}
+}
+
+/* DISTORTION — mental < 40 */
+.distort .cbtn.danger{
+  border-color:rgba(220,60,60,.55);
+  background:rgba(200,50,50,.09);
+  font-size:14.5px;padding:16px 17px;
+  box-shadow:0 0 20px rgba(200,60,60,.14);
+}
+.distort .cbtn.safe{
+  font-size:12px;padding:11px 14px;
+  opacity:.55;border-color:rgba(78,168,112,.15);
+}
+
+/* DEEP DISTORTION — mental < 25 */
+.deep-distort .cbtn.danger{
+  border-color:rgba(230,50,50,.75);
+  background:rgba(200,40,40,.14);
+  font-size:15px;padding:18px;
+  box-shadow:0 0 30px rgba(200,50,50,.22);
+  animation:pulse-btn 2s infinite;
+}
+@keyframes pulse-btn{0%,100%{box-shadow:0 0 22px rgba(200,50,50,.16)}50%{box-shadow:0 0 36px rgba(200,50,50,.3)}}
+.deep-distort .cbtn.safe{
+  font-size:11px;padding:9px 12px;
+  opacity:.25;filter:blur(.4px);
+  border-color:rgba(78,168,112,.1);
+}
+
+/* ══════════════════════════════════
+   FACT
+══════════════════════════════════ */
+.fact{background:rgba(212,148,42,.06);border:1px solid rgba(212,148,42,.16);border-radius:9px;padding:10px 13px;font-size:12px;color:var(--mu2);line-height:1.65}
+.fact strong{color:var(--gold)}
+
+/* ══════════════════════════════════
+   FEEDBACK OVERLAY
+══════════════════════════════════ */
+.fbo{position:fixed;inset:0;background:rgba(15,13,10,.88);display:flex;align-items:center;justify-content:center;z-index:500;opacity:0;pointer-events:none;transition:opacity .22s;padding:20px}
+.fbo.on{opacity:1;pointer-events:all}
+.fbc{background:var(--c1);border:1px solid var(--b2);border-radius:14px;padding:20px 22px;max-width:310px;width:100%;text-align:center;transform:scale(.92);transition:transform .28s cubic-bezier(.16,1,.3,1);display:flex;flex-direction:column;gap:9px}
+.fbo.on .fbc{transform:scale(1)}
+.fbm{font-size:14px;font-weight:600;line-height:1.6;color:var(--tx)}
+.fbss{display:flex;flex-direction:column;gap:4px;margin-top:2px}
+.fbs{font-size:11px;padding:4px 9px;border-radius:5px;font-weight:500;background:rgba(255,255,255,.04)}
+
+/* ══════════════════════════════════
+   ACHIEVEMENT TOAST
+══════════════════════════════════ */
+.ach-toast{
+  position:fixed;bottom:20px;left:50%;
+  transform:translateX(-50%) translateY(80px);
+  background:var(--c1);border:1px solid var(--gold);
+  border-radius:12px;padding:11px 16px;
+  display:flex;align-items:center;gap:10px;
+  box-shadow:0 8px 28px rgba(0,0,0,.5);
+  z-index:400;opacity:0;
+  transition:transform .4s cubic-bezier(.16,1,.3,1),opacity .3s;
+  min-width:220px;max-width:300px;pointer-events:none;
+}
+.ach-toast.on{transform:translateX(-50%) translateY(0);opacity:1}
+.at-ico{font-size:20px;flex-shrink:0}
+.at-lbl{font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--gold);font-weight:700}
+.at-name{font-size:13.5px;font-weight:600;color:var(--tx)}
+.at-desc{font-size:11px;color:var(--mu2)}
+
+/* ══════════════════════════════════
+   SYMBOLIC BANNER
+══════════════════════════════════ */
+.sym-banner{
+  background:linear-gradient(135deg,rgba(200,40,40,.14),rgba(50,0,0,.25));
+  border:1px solid rgba(220,60,60,.32);border-radius:12px;
+  padding:12px 15px;display:flex;gap:10px;align-items:flex-start;
+  animation:pulse-r 2.2s infinite;
+}
+.sym-banner .si{font-size:20px}.sym-banner .st{font-size:11px;text-transform:uppercase;letter-spacing:.12em;color:#f08080;font-weight:700;margin-bottom:2px}
+.sym-banner .sd{font-size:12.5px;color:#e09090;line-height:1.6;font-style:italic}
+
+/* ══════════════════════════════════
+   ENDING
+══════════════════════════════════ */
+.ehero{text-align:center;padding:24px 0 6px;display:flex;flex-direction:column;align-items:center;gap:7px}
+.eemoji{font-size:50px;line-height:1}
+.etitle{font-family:'Fraunces',serif;font-size:26px;font-weight:700;line-height:1.2}
+.esub{font-size:10px;text-transform:uppercase;letter-spacing:.13em;color:var(--mu)}
+.ecard{background:var(--c1);border:1px solid var(--b1);border-radius:14px;padding:20px 18px;display:flex;flex-direction:column;gap:15px}
+.etxt{font-size:13.5px;line-height:1.9;color:var(--mu2)}
+.etxt strong{color:var(--tx)}
+.lcard{background:var(--c2);border:1px solid var(--b2);border-radius:9px;padding:13px;display:flex;flex-direction:column;gap:5px}
+.llbl{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--gold);font-weight:700}
+.ltxt{font-size:13px;line-height:1.72;color:var(--tx)}
+.sfin{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.sfi{background:var(--c2);border:1px solid var(--b1);border-radius:8px;padding:9px 11px}
+.sfil{font-size:10px;text-transform:uppercase;letter-spacing:.07em;color:var(--mu)}
+.sfiv{font-size:20px;font-weight:700;margin-top:3px}
+.ach-end{background:var(--c2);border:1px solid var(--b2);border-radius:9px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ach-end-t{font-size:10px;text-transform:uppercase;letter-spacing:.11em;color:var(--gold);font-weight:700}
+.ach-list{display:flex;flex-direction:column;gap:5px}
+.ach-item{display:flex;align-items:center;gap:8px;padding:6px 9px;border-radius:7px;background:rgba(255,255,255,.03)}
+.ach-item.locked{opacity:.28;filter:grayscale(1)}
+.ai-ico{font-size:17px}
+.ai-name{font-size:12.5px;font-weight:600;color:var(--tx)}
+.ai-desc{font-size:11px;color:var(--mu)}
+.rbtn{background:transparent;border:1px solid var(--b2);border-radius:10px;padding:14px;color:var(--mu);font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;text-align:center;width:100%;min-height:50px;-webkit-appearance:none;touch-action:manipulation}
+.rbtn:active{border-color:var(--gold);color:var(--gold)}
+
+.div{height:1px;background:var(--b1)}
+.foot{text-align:center;font-size:11px;color:var(--mu);padding:3px 0;line-height:1.7}
+.foot strong{color:var(--mu2)}
+</style>
+</head>
+<body>
+<div id="app">
+
+<!-- TITLE -->
+<div id="scr-title" class="scr on">
+  <div class="t-eye">Game Edukasi · Bahaya Judi Online</div>
+  <div style="padding:6px 0 8px">
+    <div class="t-logo">NALAR</div>
+    <div style="margin-top:8px;display:flex;flex-direction:column;gap:5px">
+      <div style="font-size:12px;letter-spacing:.09em;text-transform:uppercase;color:var(--mu);line-height:1.9">
+        <span style="color:var(--gold);font-weight:700">N</span>arrative&ensp;<span style="color:var(--gold);font-weight:700">A</span>wareness&ensp;<span style="color:var(--gold);font-weight:700">L</span>earning&ensp;<span style="color:var(--gold);font-weight:700">A</span>bout&ensp;<span style="color:var(--gold);font-weight:700">R</span>isk
+      </div>
+      <div class="t-sub">Kisah Raka — pelajar biasa di persimpangan yang tidak biasa.</div>
+    </div>
+  </div>
+  <div class="t-card">
+    <p class="t-desc"><strong>Raka</strong>, 17 tahun. Ketika sahabatnya menawarkan sesuatu yang terdengar terlalu mudah, setiap keputusan Raka membentuk jalan cerita yang berbeda — dan kondisi mentalnya akan mengubah dunia yang kamu lihat.</p>
+    <div class="cgrid">
+      <div class="cchip"><div class="cname">🧑 Raka</div><div class="crole">Protagonis · antara nalar & impuls</div></div>
+      <div class="cchip"><div class="cname">👦 Bimo</div><div class="crole">Sahabat · bisa jadi pelindung atau jebakan</div></div>
+      <div class="cchip"><div class="cname">👩 Ibu</div><div class="crole">Kepercayaan yang bisa retak perlahan</div></div>
+      <div class="cchip"><div class="cname">👧 Sinta</div><div class="crole">Simbol masa depan yang stabil</div></div>
+    </div>
+    <div id="ach-prev" class="lcard"><div class="llbl">🏆 Achievement</div><div id="ach-prev-row" style="display:flex;gap:8px;flex-wrap:wrap;margin-top:4px"></div></div>
+    <div class="mrow">
+      <span class="mtag">⏱ ~20 menit</span>
+      <span class="mtag">Beda jalur beda cerita</span>
+      <span class="mtag">Dunia ikut berubah</span>
+    </div>
+    <button class="sbtn" onclick="startGame()">Mulai Kisah Raka →</button>
+  </div>
+  <p class="foot">Program edukasi hukum bahaya judi online.<br>Bukan promosi perjudian dalam bentuk apapun.</p>
+</div>
+
+<!-- GAME -->
+<div id="scr-game" class="scr">
+  <div class="hud" id="hud">
+    <div class="hud-top">
+      <span class="hud-ch">Kisah Raka</span>
+      <span id="hud-tag" class="hud-tag">BAB 1</span>
+    </div>
+    <div class="stat-g">
+      <div class="stat-i">
+        <div class="stat-h"><span class="stat-l">🧠 Kesehatan Mental</span><span id="sv-m" class="stat-v">100%</span></div>
+        <div class="stat-t" id="mental-bar"><div id="sf-m" class="stat-f" style="width:100%;background:var(--grn)"></div></div>
+      </div>
+      <div class="stat-i">
+        <div class="stat-h"><span class="stat-l">⚠ Kedalaman Jerat</span><span id="sv-d" class="stat-v">0%</span></div>
+        <div class="stat-t"><div id="sf-d" class="stat-f" style="width:0%;background:var(--grn)"></div></div>
+      </div>
+    </div>
+    <div id="mindic" class="mindic"></div>
+  </div>
+
+  <div id="sym-wrap" style="display:none">
+    <div class="sym-banner">
+      <div class="si">🌀</div>
+      <div><div class="st">Mode Distorsi Aktif</div><div class="sd" id="sym-txt">Pikiran Raka mulai melihat dunia secara berbeda.</div></div>
+    </div>
+  </div>
+
+  <div class="scard" id="scard">
+    <div class="shdr">
+      <div id="s-ico" class="sico">🏫</div>
+      <div><div id="s-place" class="splace">Lokasi</div><div id="s-who" class="swho">Narasi</div></div>
+    </div>
+    <div id="s-body" class="sbody"></div>
+  </div>
+
+  <div id="thought-el"></div>
+  <div id="notif-el"></div>
+  <div id="timer-el"></div>
+  <div id="rat-el"></div>
+  <div id="cwrap-el" class="cwrap"></div>
+  <div id="fact-el"></div>
+</div>
+
+<!-- ENDING -->
+<div id="scr-end" class="scr">
+  <div id="e-hero" class="ehero"></div>
+  <div id="e-card" class="ecard"></div>
+  <button class="rbtn" onclick="showScr('scr-credit')" style="border-color:rgba(212,148,42,.35);color:var(--gold)">📋 Tentang Game Ini</button>
+  <button class="rbtn" onclick="restart()">↩ Main Lagi — Coba Jalan Lain</button>
+  <p class="foot">Jika kamu atau orang terdekat berjuang dengan kecanduan judi online,<br>hubungi <strong>Hotline BPKN 153</strong> atau konselor sekolah.</p>
+</div>
+
+<!-- CREDIT -->
+<div id="scr-credit" class="scr">
+  <div style="padding-top:8px">
+    <div style="font-size:11px;letter-spacing:.18em;text-transform:uppercase;color:var(--mu)">Tentang Game Ini</div>
+    <div style="font-family:'Fraunces',serif;font-size:clamp(38px,11vw,56px);font-weight:700;color:var(--gold);line-height:.9;letter-spacing:-2px;margin-top:6px">NALAR</div>
+    <div style="font-size:12px;color:var(--mu2);margin-top:6px;font-style:italic">Narrative Awareness Learning About Risk</div>
+  </div>
+
+  <div class="t-card" style="gap:18px">
+
+    <!-- Deskripsi -->
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;margin-bottom:8px">Tentang Program</div>
+      <p style="font-size:13.5px;line-height:1.8;color:var(--mu2)">NALAR adalah game edukasi interaktif berbasis narasi bercabang yang dirancang untuk meningkatkan kesadaran hukum pelajar tentang bahaya judi online. Setiap pilihan dalam game mencerminkan dilema nyata yang dihadapi remaja — dan konsekuensinya dirancang berdasarkan data dan riset psikologis.</p>
+    </div>
+
+    <div style="height:1px;background:var(--b1)"></div>
+
+    <!-- Fakta kunci -->
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;margin-bottom:10px">Fakta Judi Online di Indonesia</div>
+      <div style="display:flex;flex-direction:column;gap:8px">
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:9px;padding:11px 13px">
+          <div style="font-size:18px;font-weight:700;color:var(--red);font-family:'Fraunces',serif">4.000.000+</div>
+          <div style="font-size:12px;color:var(--mu2);margin-top:2px">pemain judi online di Indonesia — data PPATK 2024</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:9px;padding:11px 13px">
+          <div style="font-size:18px;font-weight:700;color:var(--ylw);font-family:'Fraunces',serif">440.000</div>
+          <div style="font-size:12px;color:var(--mu2);margin-top:2px">pemain berusia 10–20 tahun — 11% dari total pemain nasional</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:9px;padding:11px 13px">
+          <div style="font-size:18px;font-weight:700;color:var(--ylw);font-family:'Fraunces',serif">20 siswa</div>
+          <div style="font-size:12px;color:var(--mu2);margin-top:2px">terindikasi pernah terlibat judi online dari 509 responden di SMA Negeri 1 Balikpapan</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:9px;padding:11px 13px">
+          <div style="font-size:14px;font-weight:600;color:var(--tx)">Ancaman Hukum</div>
+          <div style="font-size:12px;color:var(--mu2);margin-top:4px;line-height:1.6">Usia 18+ yang terbukti berjudi online dapat dipidana maksimal <strong style="color:var(--red)">10 tahun penjara</strong> berdasarkan KUHP Pasal 303 dan UU ITE Pasal 27 ayat 2. Usia 12–17 tahun diproses melalui UU SPPA dengan hukuman setengah dari ancaman dewasa.</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--b1)"></div>
+
+    <!-- Apa yang bisa dilakukan -->
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;margin-bottom:10px">Jika Kamu Mengenal Seseorang yang Terjebak</div>
+      <div style="display:flex;flex-direction:column;gap:7px;font-size:13px;color:var(--mu2);line-height:1.7">
+        <div style="display:flex;gap:10px"><span>🤝</span><span>Jangan menghakimi — dengarkan dulu tanpa memotong</span></div>
+        <div style="display:flex;gap:10px"><span>💬</span><span>Ajak bicara secara pribadi, bukan di depan banyak orang</span></div>
+        <div style="display:flex;gap:10px"><span>🏫</span><span>Temani ke guru BK atau konselor sekolah bersama</span></div>
+        <div style="display:flex;gap:10px"><span>📞</span><span>Hubungi <strong style="color:var(--tx)">Hotline BPKN 153</strong> untuk bantuan profesional</span></div>
+        <div style="display:flex;gap:10px"><span>🚫</span><span>Jangan ikut meminjamkan uang — itu memperparah kondisi</span></div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--b1)"></div>
+
+    <!-- Kredit -->
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;margin-bottom:10px">Dibuat Oleh</div>
+      <div style="display:flex;flex-direction:column;gap:10px">
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:13px 14px">
+          <div style="font-size:14px;font-weight:700;color:var(--tx)">Jordan Yusuf Ariyanto</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px">Calon Duta Pelajar Sadar Hukum</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:1px">SMA Negeri 1 Balikpapan</div>
+        </div>
+        <div style="background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:13px 14px">
+          <div style="font-size:14px;font-weight:700;color:var(--tx)">Bintang Sendria Simangunsong</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:2px">Calon Duta Pelajar Sadar Hukum</div>
+          <div style="font-size:12px;color:var(--mu);margin-top:1px">SMA Negeri 1 Balikpapan</div>
+        </div>
+      </div>
+      <div style="margin-top:10px;background:var(--c2);border:1px solid var(--b1);border-radius:10px;padding:13px 14px">
+        <div style="font-size:12px;color:var(--mu2);line-height:1.7">Dibuat dalam rangka <strong style="color:var(--tx)">Pemilihan Duta Pelajar Sadar Hukum 2026</strong> yang diselenggarakan oleh Dinas Pendidikan dan Kebudayaan Provinsi Kalimantan Timur bersama Kejaksaan Tinggi Provinsi Kalimantan Timur.<br><br>Program NALAR merupakan bagian dari inisiatif <strong style="color:var(--tx)">GASPOL</strong> — Gerakan Anti Situs Perjudian Online.</div>
+      </div>
+    </div>
+
+    <div style="height:1px;background:var(--b1)"></div>
+
+    <!-- Landasan ilmiah -->
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.12em;color:var(--gold);font-weight:700;margin-bottom:8px">Landasan Ilmiah</div>
+      <div style="font-size:12.5px;color:var(--mu2);line-height:1.75">Mekanik game ini dirancang berdasarkan <em>Social Learning Theory</em>, psikologi kecanduan <em>variable ratio reinforcement</em>, dan prinsip <em>narrative persuasion</em> — pendekatan yang terbukti lebih efektif dari ceramah formal untuk target remaja.</div>
+    </div>
+
+  </div>
+
+  <button class="rbtn" onclick="showScr('scr-end')">← Kembali ke Hasil</button>
+  <button class="rbtn" onclick="restart()">↩ Main Lagi</button>
+  <p class="foot">Karya Tulis Inovatif · SMA Negeri 1 Balikpapan · 2026</p>
+</div>
+</div>
+
+<div id="fbo" class="fbo"><div class="fbc"><div id="fbm" class="fb-main fbm"></div><div id="fbss" class="fbss"></div></div></div>
+<div id="ach-toast" class="ach-toast"><div id="at-ico" class="at-ico">🏆</div><div><div class="at-lbl">Achievement Unlocked</div><div id="at-name" class="at-name">—</div><div id="at-desc" class="at-desc">—</div></div></div>
+
+<script>
+// ══════════════════════
+//  ACHIEVEMENTS
+// ══════════════════════
+const ACH = {
+  first_bet: {ico:'🎰',name:'Langkah Pertama',desc:'Membuat deposit pertama.',u:false},
+  chasing:   {ico:'🔄',name:'Chasing Loss',   desc:'Top up setelah kalah.',    u:false},
+  no_return: {ico:'💀',name:'Point of No Return',desc:'Jerat melampaui 70%.',  u:false},
+  helping:   {ico:'🤝',name:'Uluran Tangan',  desc:'Memilih bercerita.',       u:false},
+  clean_day: {ico:'🌱',name:'Satu Hari Bersih',desc:'Menolak godaan 3× berturut.',u:false},
+};
+let cleanStreak=0;
+
+function unlockAch(id){
+  if(!ACH[id]||ACH[id].u)return;
+  ACH[id].u=true; saveAch();
+  const a=ACH[id];
+  document.getElementById('at-ico').textContent=a.ico;
+  document.getElementById('at-name').textContent=a.name;
+  document.getElementById('at-desc').textContent=a.desc;
+  const t=document.getElementById('ach-toast');
+  t.classList.add('on');
+  setTimeout(()=>t.classList.remove('on'),3000);
+}
+function saveAch(){try{const d={};Object.keys(ACH).forEach(k=>d[k]=ACH[k].u);localStorage.setItem('g6ach',JSON.stringify(d));}catch(e){}}
+function loadAch(){try{const r=localStorage.getItem('g6ach');if(r){const d=JSON.parse(r);Object.keys(d).forEach(k=>{if(ACH[k])ACH[k].u=d[k];});}}catch(e){}}
+function renderAchPrev(){
+  document.getElementById('ach-prev-row').innerHTML=Object.values(ACH).map(a=>
+    `<span style="font-size:11px;color:${a.u?'var(--gold)':'var(--mu)'};">${a.ico} ${a.name}</span>`
+  ).join('');
+}
+
+// ══════════════════════
+//  SAVE
+// ══════════════════════
+function save(id){try{localStorage.setItem('g6save',JSON.stringify({node:id,d:S.d,m:S.m,f:S.f,cs:cleanStreak}));}catch(e){}}
+function clearSave(){try{localStorage.removeItem('g6save');}catch(e){}}
+
+// ══════════════════════
+//  STATE
+// ══════════════════════
+const S={d:0,m:100,f:{}};
+const clamp=v=>Math.max(0,Math.min(100,v));
+function applyD(dx){
+  if(dx.d!==undefined)S.d=clamp(S.d+dx.d);
+  if(dx.m!==undefined)S.m=clamp(S.m+dx.m);
+}
+const isImp=()=>S.m<50;
+const isDeep=()=>S.m<30;
+const isSym=()=>S.m<20;
+
+// timer state
+let timerInterval=null;
+
+// ══════════════════════
+//  THEME ENGINE
+// ══════════════════════
+function applyTheme(m){
+  const r=document.documentElement;
+  const cwrap=document.getElementById('cwrap-el');
+  const mindic=document.getElementById('mindic');
+  const symWrap=document.getElementById('sym-wrap');
+  const scard=document.getElementById('scard');
+
+  // clear distort classes
+  cwrap.classList.remove('distort','deep-distort');
+
+  if(m>=60){
+    r.style.setProperty('--tbg','#0f0d0a');
+    r.style.setProperty('--tc1','#1a1710');
+    r.style.setProperty('--tc2','#221e16');
+    r.style.setProperty('--tb1','#302a20');
+    r.style.setProperty('--ttx','#ede6d8');
+    r.style.setProperty('--tacc','#d4942a');
+    r.style.setProperty('--tvig','rgba(0,0,0,0)');
+    r.style.setProperty('--tglow','rgba(0,0,0,0)');
+    document.body.style.backgroundImage='radial-gradient(ellipse 60% 40% at 12% 8%,rgba(212,148,42,.05) 0%,transparent 65%),radial-gradient(ellipse 40% 60% at 88% 92%,rgba(74,142,192,.04) 0%,transparent 65%)';
+    mindic.style.display='none';
+    symWrap.style.display='none';
+  } else if(m>=40){
+    r.style.setProperty('--tbg','#120e08');
+    r.style.setProperty('--tc1','#1e1508');
+    r.style.setProperty('--tc2','#261a08');
+    r.style.setProperty('--tb1','#3a2a12');
+    r.style.setProperty('--ttx','#f0e4c0');
+    r.style.setProperty('--tacc','#e09828');
+    r.style.setProperty('--tvig','rgba(25,10,0,.45)');
+    r.style.setProperty('--tglow','rgba(200,100,20,.04)');
+    document.body.style.backgroundImage='radial-gradient(ellipse 80% 60% at 50% 105%,rgba(200,80,20,.1) 0%,transparent 70%)';
+    mindic.style.display='block';
+    mindic.style.background='rgba(200,120,20,.12)';
+    mindic.style.color='#d08020';
+    mindic.textContent='⚡ Kesehatan mental melemah — pikiran mulai tidak jernih';
+    symWrap.style.display='none';
+  } else if(m>=30){
+    r.style.setProperty('--tbg','#140a0a');
+    r.style.setProperty('--tc1','#220e0e');
+    r.style.setProperty('--tc2','#2a1010');
+    r.style.setProperty('--tb1','#401818');
+    r.style.setProperty('--ttx','#f4d8d8');
+    r.style.setProperty('--tacc','#d04040');
+    r.style.setProperty('--tvig','rgba(55,0,0,.6)');
+    r.style.setProperty('--tglow','rgba(200,40,40,.07)');
+    document.body.style.backgroundImage='radial-gradient(ellipse 100% 80% at 50% 115%,rgba(200,40,40,.15) 0%,transparent 70%)';
+    mindic.style.display='block';
+    mindic.style.background='rgba(200,40,40,.15)';
+    mindic.style.color='#f07070';
+    mindic.textContent='🔴 Distorsi kognitif aktif — persepsi mulai berubah';
+    cwrap.classList.add('distort');
+    symWrap.style.display='none';
+  } else if(m>=20){
+    r.style.setProperty('--tbg','#180808');
+    r.style.setProperty('--tc1','#260a0a');
+    r.style.setProperty('--tc2','#300c0c');
+    r.style.setProperty('--tb1','#501010');
+    r.style.setProperty('--ttx','#f8c8c8');
+    r.style.setProperty('--tacc','#e03030');
+    r.style.setProperty('--tvig','rgba(75,0,0,.72)');
+    r.style.setProperty('--tglow','rgba(200,30,30,.12)');
+    document.body.style.backgroundImage='radial-gradient(ellipse 110% 110% at 50% 120%,rgba(200,30,30,.2) 0%,transparent 65%)';
+    mindic.style.display='block';
+    mindic.style.background='rgba(200,30,30,.2)';
+    mindic.style.color='#ff9090';
+    mindic.textContent='💀 Kendali hampir hilang — pilihan aman mulai memudar';
+    cwrap.classList.add('deep-distort');
+    symWrap.style.display='none';
+  } else {
+    r.style.setProperty('--tbg','#1c0606');
+    r.style.setProperty('--tc1','#2c0808');
+    r.style.setProperty('--tc2','#380a0a');
+    r.style.setProperty('--tb1','#601212');
+    r.style.setProperty('--ttx','#ffc0c0');
+    r.style.setProperty('--tacc','#ff4040');
+    r.style.setProperty('--tvig','rgba(95,0,0,.82)');
+    r.style.setProperty('--tglow','rgba(200,20,20,.18)');
+    document.body.style.backgroundImage='radial-gradient(ellipse 130% 130% at 50% 130%,rgba(200,20,20,.28) 0%,transparent 60%)';
+    mindic.style.display='block';
+    mindic.style.background='rgba(200,20,20,.28)';
+    mindic.style.color='#ff6060';
+    mindic.textContent='🌀 MODE SIMBOLIK — realita terdistorsi sepenuhnya';
+    cwrap.classList.add('deep-distort');
+    symWrap.style.display='flex';
+    document.getElementById('sym-txt').textContent='Pikiran Raka tidak lagi melihat angka — ia melihat sesuatu yang lain.';
+  }
+
+  // Shake on threshold crossing
+  if([39,29,19].includes(Math.round(m))){
+    scard.classList.add('shake');
+    setTimeout(()=>scard.classList.remove('shake'),500);
+  }
+}
+
+function updateStats(){
+  const mc=S.m>60?'var(--grn)':S.m>35?'var(--ylw)':'var(--red)';
+  const dc=S.d<35?'var(--grn)':S.d<65?'var(--ylw)':'var(--red)';
+  const mf=document.getElementById('sf-m'),mv=document.getElementById('sv-m');
+  mf.style.width=S.m+'%';mf.style.background=mc;mv.style.color=mc;mv.textContent=Math.round(S.m)+'%';
+  const df=document.getElementById('sf-d'),dv=document.getElementById('sv-d');
+  df.style.width=S.d+'%';df.style.background=dc;dv.style.color=dc;dv.textContent=Math.round(S.d)+'%';
+  applyTheme(S.m);
+  if(S.d>=70)unlockAch('no_return');
+}
+
+// ══════════════════════
+//  HELPERS
+// ══════════════════════
+function moneyDisplay(amount, label, change){
+  const sign=change>=0?'+':'-';
+  const col=change>=0?'positive':'negative';
+  return `<div class="money-display">
+    <div class="money-label">${label}</div>
+    <div class="money-amount ${col}">Rp${amount.toLocaleString('id-ID')}</div>
+    ${change!==0?`<div class="money-change" style="color:${change>=0?'var(--grn)':'var(--red)'}">${sign}Rp${Math.abs(change).toLocaleString('id-ID')}</div>`:''}
+  </div>`;
+}
+
+function chatMsg(name, text, side, time){
+  return `<div class="chat-msg ${side}">
+    <div class="chat-name">${name}</div>
+    <div class="chat-bubble">${text}</div>
+    <div class="chat-time">${time||''}</div>
+  </div>`;
+}
+
+function receipt(rows, title){
+  const r=rows.map(([l,v,cls])=>`<div class="receipt-row ${cls||''}">${l}<span>${v}</span></div>`).join('');
+  return `<div class="receipt"><div class="receipt-title">${title}</div>${r}</div>`;
+}
+
+// ══════════════════════
+//  TIMER
+// ══════════════════════
+function startTimer(seconds, onExpire){
+  clearTimerEl();
+  let left=seconds;
+  const el=document.getElementById('timer-el');
+  el.innerHTML=`<div class="timer-wrap">
+    <div class="timer-label">⏰ Raka harus memutuskan sekarang</div>
+    <div class="timer-bar-track"><div id="tbar" class="timer-bar-fill" style="width:100%"></div></div>
+    <div id="tsec" class="timer-seconds">${left} detik</div>
+  </div>`;
+  timerInterval=setInterval(()=>{
+    left--;
+    const pct=(left/seconds)*100;
+    const tb=document.getElementById('tbar');
+    const ts=document.getElementById('tsec');
+    if(tb)tb.style.width=pct+'%';
+    if(ts)ts.textContent=left+' detik';
+    if(left<=0){clearTimerEl();onExpire();}
+  },1000);
+}
+function clearTimerEl(){
+  if(timerInterval){clearInterval(timerInterval);timerInterval=null;}
+  document.getElementById('timer-el').innerHTML='';
+}
+
+// ══════════════════════
+//  NODES
+// ══════════════════════
+const N={
+
+n1:{
+  tag:'BAB 1 — Tawaran', ico:'🏫',
+  place:'Kantin Sekolah · Senin Siang', who:'Bimo menemui Raka',
+  body:`<p>Kantin ramai. Raka makan sendirian. Bimo tiba-tiba duduk di seberang — wajahnya menyala seperti orang baru menang lotre.</p>
+<p><strong>"Ra. Gue baru dapat Rp150 ribu. Modal cuma Rp10 ribu. Tadi pagi."</strong></p>
+<p>Ia menyodorkan ponselnya: aplikasi slot dengan animasi koin berputar, warna kuning-merah mencolok. <em>"Tinggal putar aja. Nggak butuh skill apa-apa."</em></p>
+<div class="hl">Ibu Raka pulang pukul 10 malam tadi, sepatu masih basah kena hujan. Rp150 ribu dari Rp10 ribu — hampir dua minggu uang jajan.</div>`,
+  tr:`"Bimo dapat Rp150 ribu — tapi berapa yang sudah dia buang sebelum ini? Kenapa cuma satu kemenangan yang ditunjukkan?"`,
+  ti:`"Rp150 ribu dari Rp10 ribu. Kalau rugi pun, paling kehilangan harga es krim."`,
+  fact:`<strong>Data:</strong> 97% pemain judi online pertama kali diperkenalkan orang yang dikenal. Platform menyebar lewat kepercayaan — bukan iklan.`,
+  choices:[
+    {txt:'Tanya balik: "Bim, lo sendiri udah balik modal belum dari semua yang lo mainin?"',
+     sub:'Tidak menolak — tapi tidak langsung percaya.',
+     ico:'🤔',type:'neutral',dx:{m:+5},next:'n1b',
+     fb:'Bimo terdiam. Pertama kali pertanyaan itu diajukan kepadanya.',fbs:[{l:'Kesehatan Mental +5%',c:'var(--grn)'}]},
+    {txt:'"Wah seriusan? Ajarin gue dong, Bim."',
+     sub:'Rp150 ribu dari Rp10 ribu — terlalu menarik untuk diabaikan.',
+     ico:'🎰',type:'danger',dx:{d:+15,m:-12},next:'n2a',ach:'first_bet',
+     fb:'Bimo tersenyum lebar. Raka tidak tahu bahwa senyum itu adalah awal dari sesuatu yang sangat panjang.',fbs:[{l:'Jerat +15%',c:'var(--red)'},{l:'Kesehatan Mental -12%',c:'var(--red)'}]},
+  ]
+},
+
+n1b:{
+  tag:'BAB 1 · Lanjutan', ico:'😶',
+  place:'Kantin · 10 Menit Kemudian', who:'Bimo & Raka',
+  body(){
+    return `<p>Bimo mengembalikan ponselnya. Diam agak lama.</p>
+<p><em>"Ya… kalau dihitung-hitung, gue kayaknya minus Rp80 ribu secara total."</em> Ia tertawa kecil, dipaksakan. <em>"Tapi tadi gue dapat Rp150 ribu, jadi udah balik modal lebih."</em></p>
+<p>Raka mencernanya. Bimo sudah rugi Rp80 ribu <em>sebelum</em> menang Rp150 ribu ini. Artinya bukan pemula beruntung — ini pola yang sudah berulang.</p>
+<div class="hl">Malamnya, notifikasi masuk. Transfer Rp50 ribu dari Bimo. Pesan: <strong>"Buat lo, dari hasil tadi. Modal nol kan? Coba aja sekali."</strong></div>`;
+  },
+  tr:`"Ini bukan modal nol. Ini uang Bimo — dan kalau gue pakai buat main, gue tetap masuk ekosistem itu. Uang 'gratis' tidak benar-benar gratis."`,
+  ti:`"Ini uang Bimo yang dia kasih sendiri. Kalau menang, profit murni. Kalau kalah, bukan dari kantong gue."`,
+  fact:`<strong>Psikologi:</strong> "Modal gratis" adalah strategi rekrutmen yang disengaja. Tujuannya: menghilangkan rasa takut rugi agar orang mau mencoba pertama kali.`,
+  choices:[
+    {txt:'Kembalikan transfernya. "Makasih Bim, tapi nggak usah."',
+     sub:'Ada harganya: Bimo mulai sedikit menjauh.',
+     ico:'↩',type:'safe',dx:{m:+10},set:{path:'clean'},next:'n3_clean',
+     fb:'Bimo merespons singkat: "Ya udah." Ada jarak kecil yang terbentuk sejak malam itu.',fbs:[{l:'Kesehatan Mental +10%',c:'var(--grn)'}]},
+    {txt:'Terima. "Oke, coba-coba aja. Modal nol kan?"',
+     sub:'Logikanya masuk akal di momen itu.',
+     ico:'💸',type:'danger',dx:{d:+12,m:-8},set:{path:'slow'},next:'n2b',ach:'first_bet',
+     rat:`"Ini bukan keputusan besar. Uangnya bukan dari kantong gue. Paling coba sekali, selesai."`,
+     fb:'Rp50 ribu masuk ke rekening. Terasa seperti hadiah — belum terasa seperti jebakan.',fbs:[{l:'Jerat +12%',c:'var(--red)'},{l:'Kesehatan Mental -8%',c:'var(--red)'}]},
+  ]
+},
+
+n2a:{
+  tag:'BAB 2A — Malam Pertama', ico:'📱',
+  place:'Kamar Raka · Malam', who:'Raka sendirian',
+  body(){
+    return `<p>Bimo kirim link-nya malam itu juga. Raka rebahan di kasur. Kipas berputar. Pikiran soal Rp150 ribu tidak bisa pergi.</p>
+<p>Registrasi satu menit. Deposit Rp25 ribu. Tiga putaran pertama — kalah. Putaran keempat —</p>
+<p><strong>Layar berkedip kuning. Saldo: Rp91.000.</strong></p>
+${moneyDisplay(91000,'Saldo Sekarang',+66000)}
+<p>Ia main lagi. Dan lagi. Empat puluh menit kemudian:</p>
+${moneyDisplay(9000,'Saldo Tersisa',-82000)}
+<div class="hl r">Notifikasi: <em>"Selamat! Anda hampir jackpot! Deposit sekarang — peluang Anda sedang tinggi!"</em></div>`;
+  },
+  tr:`"Gue menang Rp91 ribu lalu kehilangan hampir semuanya dalam 40 menit. Ambil sisa dan pergi."`,
+  ti:`"Gue hampir jackpot tadi. Notifikasi bilang peluang lagi tinggi. Ini momen yang tepat."`,
+  fact:`<strong>Algoritma:</strong> Kemenangan awal sengaja diprogram. Platform memberikan pengalaman menang di awal, lalu secara bertahap mengambil semua yang dimasukkan.`,
+  choices:[
+    {txt:'Tarik sisa Rp9 ribu dan hapus aplikasinya.',
+     sub:'Rugi Rp16 ribu — tapi Raka masih punya kendali.',
+     ico:'🚪',type:'safe',dx:{d:-5,m:+12},set:{path:'early_out'},next:'n3_earlyout',
+     fb:'Raka menutup aplikasi. Ada menyesal kecil — tapi lebih banyak lega.',fbs:[{l:'Jerat -5%',c:'var(--grn)'},{l:'Kesehatan Mental +12%',c:'var(--grn)'}]},
+    {txt:'Top up Rp50 ribu lagi. Peluang lagi tinggi.',
+     sub:'"Hampir menang" terasa sangat meyakinkan.',
+     ico:'🔄',type:'danger',dx:{d:+22,m:-18},set:{path:'deep'},next:'n3_deep',ach:'chasing',
+     rat:`"Sistem ini ada polanya. Gue hampir dapat tadi. Berhenti sekarang berarti menyerah tepat sebelum menang."`,
+     fb:'Top up berhasil. Raka bermain lagi. Dan lagi. Malam itu sangat panjang.',fbs:[{l:'Jerat +22%',c:'var(--red)'},{l:'Kesehatan Mental -18%',c:'var(--red)'}]},
+  ]
+},
+
+n2b:{
+  tag:'BAB 2B — Modal Nol', ico:'📱',
+  place:'Kamar Raka · Malam', who:'Raka sendirian',
+  body(){
+    return `<p>Rp50 ribu dari Bimo ada di rekening. <em>Modal nol,</em> pikir Raka. <em>Kalah pun, bukan uang gue.</em></p>
+<p>Platform yang sama. Deposit. Putar.</p>
+${moneyDisplay(185000,'Menit ke-8',+135000)}
+<p>Raka hampir tertawa. Gampang sekali ternyata. Ia putar lagi.</p>
+${moneyDisplay(0,'Menit ke-55',-185000)}
+<div class="hl r">Yang terasa bukan kehilangan Rp50 ribu milik Bimo — tapi Rp185 ribu yang <em>pernah ada</em>. Kapan angka itu bisa kembali?</div>`;
+  },
+  tr:`"Gue baru habiskan uang Bimo. Kalau sekarang top up pakai uang sendiri — itu pilihan yang berbeda sepenuhnya."`,
+  ti:`"Gue sudah pernah sampai Rp185 ribu. Artinya gue bisa melakukannya lagi. Tinggal Rp25 ribu dari uang jajan."`,
+  fact:`<strong>Psikologi:</strong> "Near miss" — hampir menang — lebih adiktif dari kemenangan nyata. Otak merespons hampir sama, tapi mendorong lebih kuat untuk mencoba lagi.`,
+  choices:[
+    {txt:'Stop. Bilang ke Bimo bahwa uangnya habis dan minta maaf.',
+     sub:'Mengakui hal tidak nyaman — tapi lebih jujur dari apapun.',
+     ico:'🤝',type:'safe',dx:{m:+8},set:{path:'slow_out'},next:'n3_slowout',
+     fb:'Bimo tertawa kecil — ternyata dia juga sudah rugi lebih banyak dari itu.',fbs:[{l:'Kesehatan Mental +8%',c:'var(--grn)'}]},
+    {txt:'Top up Rp25 ribu sendiri. Gue sudah lebih tahu sistemnya.',
+     sub:'Angka Rp185 ribu tadi terasa seperti bukti.',
+     ico:'💳',type:'danger',dx:{d:+18,m:-15},set:{path:'deep'},next:'n3_deep',ach:'chasing',
+     rat:`"Tadi gue kurang sabar. Sekarang gue sudah tahu: jangan berhenti saat sedang naik."`,
+     fb:'Rp25 ribu masuk. Habis dalam 20 menit. Raka membuka kembali dompetnya.',fbs:[{l:'Jerat +18%',c:'var(--red)'},{l:'Kesehatan Mental -15%',c:'var(--red)'}]},
+  ]
+},
+
+n3_clean:{
+  tag:'BAB 3 — Tekanan Sosial', ico:'👥',
+  place:'Sekolah · Seminggu Kemudian', who:'Circle pertemanan',
+  body:`<p>Seminggu berlalu. Raka tidak pernah menyentuh platform itu — tapi lingkungannya berubah tanpa ia ikut berubah.</p>
+<p>Bimo punya cerita baru tiap hari: menang Rp200 ribu, hampir jackpot, situs baru yang lebih "gacor". Ada grup chat yang tidak dimasuki Raka.</p>
+<p>Di koridor: <em>"Lo nggak main, Ra? Sayang banget. Si Dito kemarin dapat Rp300 ribu."</em></p>
+<div class="hl">Raka belum kehilangan uang sepeserpun — tapi mulai merasa kehilangan sesuatu yang lain: rasa tidak ketinggalan dari lingkaran temannya sendiri.</div>`,
+  tr:`"Mereka cerita kemenangan — tidak pernah kekalahannya. Ini bukan FOMO yang harus gue ikuti."`,
+  ti:`"Semua orang main. Gue satu-satunya yang tidak. Mereka menang — gue cuma diam di pinggir."`,
+  fact:`<strong>Normalisasi Sosial:</strong> Ketika perilaku berisiko jadi norma, menolak terasa 'aneh'. Ini tekanan yang paling efektif — tanpa paksaan, hanya ekspektasi diam.`,
+  choices:[
+    {txt:'Tetap tidak ikut. Kalau ditanya, jawab jujur kenapa.',
+     sub:'Ada harganya: jarak sosial yang mulai terasa.',
+     ico:'🙅',type:'safe',dx:{m:+8},next:'n4_clean',
+     fb:'Beberapa orang heran. Bimo tidak berkomentar — tapi ada jarak yang terbentuk.',fbs:[{l:'Kesehatan Mental +8%',c:'var(--grn)'}]},
+    {txt:'"Sekali aja coba. Pakai uang jajan paling kecil."',
+     sub:'FOMO terasa lebih besar dari logika di momen ini.',
+     ico:'🎰',type:'danger',dx:{d:+15,m:-14},set:{fomo_fall:true},next:'n3_deep',ach:'first_bet',
+     rat:`"Semua orang main — kalau gue tetap tidak, gue yang aneh. Lagipula cuma sekali."`,
+     fb:'Satu kali menjadi dua kali. Itulah yang selalu terjadi.',fbs:[{l:'Jerat +15%',c:'var(--red)'},{l:'Kesehatan Mental -14%',c:'var(--red)'}]},
+    {txt:'Diam saja dan pergi dari kelompok itu. Tidak perlu jelaskan apapun.',
+     sub:'Terasa paling aman — tapi ternyata ada konsekuensi yang tidak diperhitungkan.',
+     ico:'🚶',type:'neutral',dx:{m:-3},next:'n3_clean_isolate',
+     fb:'Raka pergi tanpa sepatah kata. Terasa bijak — sampai ia menyadari apa yang ia tinggalkan.',fbs:[{l:'Konsekuensi tak terduga...',c:'var(--ylw)'}]},
+  ]
+},
+
+// TWIST NODE — memilih diam terlihat aman tapi justru mengisolasi Raka
+n3_clean_isolate:{
+  tag:'BAB 3 · Twist', ico:'🪟',
+  place:'Sekolah · Tiga Hari Kemudian', who:'Raka sendirian',
+  body:`<p>Raka mengira pergi diam-diam adalah pilihan yang bijak. Tapi diam ternyata dibaca berbeda oleh orang sekitarnya.</p>
+<p>Bimo mengirim pesan: <em>"Bro, lo kenapa tiba-tiba jauhin kita? Kalo ada masalah bilang dong."</em> Raka tidak membalas.</p>
+<p>Sinta bertanya di koridor: <em>"Ra, lo baik-baik aja? Akhir-akhir ini kamu kelihatan sendirian banget."</em></p>
+<div class="hl r">Raka tidak terjebak judi — tapi ia terjebak dalam sesuatu yang sama berbahayanya: isolasi sosial yang tumbuh dari pilihan yang terasa "aman".</div>`,
+  tr:`"Gue menghindari judi — tapi gue juga menghindari semua orang. Ini bukan solusi yang gue bayangkan."`,
+  ti:`"Lebih aman sendirian daripada dekat dengan orang yang bisa menarik gue ke arah salah."`,
+  fact:`<strong>Riset:</strong> Isolasi sosial pada remaja meningkatkan risiko kecanduan di kemudian hari — bukan menguranginya. Koneksi sosial yang sehat adalah faktor protektif, bukan ancaman.`,
+  choices:[
+    {txt:'Balas pesan Bimo. Jelaskan dengan jujur kenapa Raka menjauh.',
+     sub:'Membuka diri lebih baik dari bersembunyi — meski terasa canggung.',
+     ico:'💬',type:'safe',dx:{m:+12},next:'n4_clean',
+     fb:'Bimo membalas: "Oh gitu. Gue kira lo marah sama gue." Percakapan itu jauh lebih mudah dari yang Raka bayangkan.',fbs:[{l:'Kesehatan Mental +12%',c:'var(--grn)'}]},
+    {txt:'Lanjutkan menjauh. Lebih aman begini.',
+     sub:'Terasa terkendali — tapi lingkaran sosial Raka semakin mengecil.',
+     ico:'🚪',type:'danger',dx:{m:-10,d:+8},next:'n4_deep',
+     rat:`"Lebih baik sendirian daripada terpengaruh. Ini keputusan yang dewasa."`,
+     fb:'Raka semakin jauh dari semua orang. Dan tanpa disadari, kesendirian itu menjadi celah baru.',fbs:[{l:'Kesehatan Mental -10%',c:'var(--red)'},{l:'Isolasi meningkatkan risiko',c:'var(--red)'}]},
+  ]
+},
+
+n3_earlyout:{
+  tag:'BAB 3 — Melihat dari Luar', ico:'👁',
+  place:'Sekolah · Seminggu Kemudian', who:'Raka & Bimo',
+  body:`<p>Raka sudah berhenti — tapi Bimo belum. Dan dari luar, Raka mulai melihat sesuatu yang sebelumnya tidak terlihat.</p>
+<p>Bimo sering telat. Uang jajannya habis di pertengahan minggu. Ia meminjam ke sana-sini dengan alasan berbeda-beda.</p>
+<p>Suatu sore, Raka mendengar Bimo berbohong ke guru soal iuran kelas. Bimo tahu Raka mendengar — dan tidak berkata apa-apa.</p>
+<div class="hl b">Sinta berbisik: <em>"Bimo kenapa beda ya belakangan ini, Ra? Lo kenal dia paling lama."</em></div>`,
+  tr:`"Gue tahu persis apa yang sedang terjadi. Dan gue punya pilihan — diam atau berbuat sesuatu."`,
+  ti:`"Urusan Bimo bukan urusan gue. Dia yang memilih jalan itu sendiri."`,
+  fact:`<strong>Faktor Protektif:</strong> Teman yang berani berbicara adalah jalur pemulihan paling efektif di fase awal — lebih kuat dari kampanye formal apapun.`,
+  choices:[
+    {txt:'Ajak Bimo ngobrol berdua. Jujur soal apa yang Raka lihat.',
+     sub:'Ini yang dilakukan sahabat sejati.',
+     ico:'💬',type:'safe',dx:{m:+10},set:{bimo:'intervention'},next:'n4_earlyout',
+     fb:'Bimo awalnya defensif. Lalu diam. Lalu bicara — lebih jujur dari yang Raka duga.',fbs:[{l:'Kesehatan Mental +10%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'Jawab Sinta: "Nggak tau, mungkin lagi capek." Abaikan.',
+     sub:'Lebih mudah — tapi Raka tahu itu bukan jawaban yang benar.',
+     ico:'😶',type:'neutral',dx:{m:-5},set:{bimo:'ignored'},next:'n4_clean',
+     fb:'Sinta mengangguk tidak yakin. Raka melihat ke arah lain.',fbs:[{l:'Kesehatan Mental -5%',c:'var(--ylw)'}]},
+  ]
+},
+
+n3_slowout:{
+  tag:'BAB 3 — Jujur ke Bimo', ico:'🤝',
+  place:'Koridor Sekolah · Pagi', who:'Bimo & Raka',
+  body:`<p>Raka menemui Bimo sebelum kelas. Langsung berkata: <em>"Bim, uang lo yang gue pake — habis. Maaf."</em></p>
+<p>Bimo diam sebentar. Lalu tertawa kecil — tertawa yang terasa seperti lega.</p>
+<p><em>"Gue juga udah rugi lebih dari itu, Ra. Berkali-kali."</em></p>
+<p>Mereka duduk di bangku koridor dan untuk pertama kalinya berbicara bukan soal kemenangan — tapi soal betapa lelahnya ini semua.</p>
+<div class="hl g">Ada sesuatu yang jujur di percakapan itu. Tapi berhenti sepenuhnya ternyata tidak semudah mengakuinya.</div>`,
+  tr:`"Bimo juga kelelahan. Berdua lebih mudah untuk berhenti."`,
+  ti:`"Bimo sudah rugi lebih banyak — artinya dia lebih paham. Mungkin bisa coba sekali lagi dengan cara yang lebih terencana."`,
+  fact:`<strong>Penelitian:</strong> Mengakui kerugian kepada orang yang dipercaya meningkatkan kemungkinan berhenti hingga 60%.`,
+  choices:[
+    {txt:'"Kita berhenti bareng, Bim. Serius kali ini."',
+     sub:'Berhenti berdua lebih kuat dari berhenti sendiri.',
+     ico:'🤝',type:'safe',dx:{d:-8,m:+15},set:{bimo:'protector',path:'slow_out_clean'},next:'n4_mid',
+     fb:'Bimo mengangguk. Ada rasa ringan yang aneh setelah keputusan itu.',fbs:[{l:'Jerat -8%',c:'var(--grn)'},{l:'Kesehatan Mental +15%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'"Iya… tapi kayaknya mau coba sekali lagi dulu. Yang terakhir beneran."',
+     sub:'"Satu kali lagi" — frasa paling berbahaya.',
+     ico:'🎰',type:'danger',dx:{d:+14,m:-12},set:{bimo:'fallen'},next:'n3_deep',
+     rat:`"Bimo sendiri masih main — dia belum beneran berhenti. Gue juga belum harus sekarang."`,
+     fb:'Bimo tidak mencegah. Malam itu Raka membuka lagi platform yang sudah ia tutup.',fbs:[{l:'Jerat +14%',c:'var(--red)'},{l:'Kesehatan Mental -12%',c:'var(--red)'}]},
+  ]
+},
+
+n3_deep:{
+  tag:'BAB 3 — Spiral Dimulai', ico:'😰',
+  place:'Sekolah · Minggu Kedua', who:'Bimo & Raka',
+  body(){
+    if(isSym())return `<p>Dua minggu. Di kepalamu hanya ada satu angka yang terus berputar.</p>
+<p>Bimo muncul di koridor. Wajahnya tampak seperti cermin — dua orang yang berjalan ke arah yang sama.</p>
+<p><em>"Ra… gue mau berhenti. Ini kayak nggak ada habisnya."</em></p>
+<div class="hl r">Di tanganmu ada dua pilihan. Satu terasa seperti cahaya yang sangat jauh. Satu terasa seperti satu-satunya jalan yang masuk akal.</div>`;
+    return `<p>Dua minggu. Raka sudah menghabiskan hampir <strong>Rp480 ribu</strong>.</p>
+${receipt([['Uang jajan 2 minggu','-Rp240.000','bad'],['Pinjam ke Deni','-Rp100.000','bad'],['Top up total','-Rp480.000','bad'],['Total rugi','Rp480.000','total bad']],'RIWAYAT PENGELUARAN — 14 HARI')}
+<p style="margin-top:12px">Bimo duduk di sampingnya di koridor sepi. <em>"Ra, gue mau berhenti. Tiap menang, main lagi. Tiap kalah, top up."</em></p>
+<div class="hl">Keputusan Raka sekarang akan membentuk siapa Bimo menjadi ke depannya.</div>`;
+  },
+  tr:`"Bimo yang lebih lama main saja kelelahan. Apa yang gue kejar?"`,
+  ti:`"Event malam ini berbeda. Bimo nyerah terlalu cepat."`,
+  fact:`<strong>Siklus Kecanduan:</strong> Fase kelelahan selalu datang — tapi diikuti dorongan kuat untuk "satu kali lagi". Ini pola neurobiologis, bukan soal karakter.`,
+  choices:[
+    {txt:'"Lo bener, Bim. Gue ikut berhenti. Kita keluar bareng."',
+     sub:'Dukungan mutual — tapi kerugian yang sudah terjadi tetap nyata.',
+     ico:'🤝',type:'safe',dx:{d:-10,m:+14},set:{bimo:'protector'},next:'n4_mid',
+     fb:'Bimo kelihatan lega. Mereka tertawa kecil soal betapa bodohnya mereka.',fbs:[{l:'Jerat -10%',c:'var(--grn)'},{l:'Kesehatan Mental +14%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'"Lo nyerah terlalu cepat, Bim. Gue mau coba event malam ini dulu."',
+     sub:'Raka mendorong diri lebih dalam.',
+     ico:'🎰',type:'danger',dx:{d:+18,m:-16},set:{bimo:'fallen'},next:'n4_deep',
+     rat:`"Bimo hanya belum menemukan momennya. Gue sudah lebih paham polanya. Event ini berbeda."`,
+     fb:'Bimo terdiam. Lalu membuka ponselnya lagi. Mereka sama-sama tenggelam.',fbs:[{l:'Jerat +18%',c:'var(--red)'},{l:'Kesehatan Mental -16%',c:'var(--red)'}]},
+  ]
+},
+
+// ══ BAB 4 ══
+n4_clean:{
+  tag:'BAB 4 — Bimo Mencapai Batas', ico:'🌧',
+  place:'Sekolah · Tiga Minggu Kemudian', who:'Bimo datang ke Raka',
+  body:`<p>Tiga minggu setelah Raka menolak ikut — Bimo tidak masuk dua hari berturut-turut.</p>
+<p>Hari ketiga, ia muncul dengan wajah pucat. Duduk diam di sebelah Raka beberapa menit.</p>
+<p>Lalu: <em>"Ra… gue udah rugi Rp2,3 juta. Termasuk pinjam dari sepupu. Dan sekarang gue nggak tau gimana cara bilang ke orang tua."</em></p>
+<div class="hl r">Ini bukan cerita tentang hampir menang. Ini adalah Bimo yang pertama kali bicara jujur tentang di mana ia sebenarnya berada.</div>`,
+  tr:`"Ini momen yang Bimo butuhkan. Dan gue adalah satu-satunya yang dia percaya untuk bicara."`,
+  ti:`"Gue bukan konselor. Gue nggak bisa bantu banyak."`,
+  fact:`<strong>Intervensi:</strong> Teman yang hadir di momen "titik bawah" bisa mempersingkat proses pencarian bantuan secara drastis.`,
+  choices:[
+    {txt:'Dengarkan sepenuhnya. Tawarkan menemaninya ke guru BK besok.',
+     ico:'🫂',type:'safe',dx:{m:+8},set:{bimo:'recovering'},next:'n5_clean',
+     fb:'Bimo mengangguk pelan. Besok pagi mereka datang ke ruang BK bersama.',fbs:[{l:'Kesehatan Mental +8%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'"Gue nggak tau harus bilang apa, Bim. Lo yang tau yang terbaik."',
+     sub:'Respons yang aman — tapi melewatkan momen penting.',
+     ico:'🤷',type:'neutral',dx:{m:-5},set:{bimo:'adrift'},next:'n5_clean',
+     fb:'Bimo mengangguk. Ia tidak ke sekolah lagi keesokan harinya.',fbs:[{l:'Kesempatan terlewat',c:'var(--ylw)'}]},
+  ]
+},
+
+n4_earlyout:{
+  tag:'BAB 4 — Percakapan Jujur', ico:'💬',
+  place:'Warung Dekat Sekolah · Sore', who:'Raka & Bimo',
+  body(){
+    return `<p>Dua gelas es teh. Tidak ada teman lain.</p>
+<p>Percakapan mereka terjadi lewat chat dulu, sebelum akhirnya duduk berdua:</p>
+<div class="chat-wrap">
+${chatMsg('Raka','Bim, gue mau ngobrol. Lo beneran baik-baik aja?','me','11:32')}
+${chatMsg('Bimo','knp emg','them','11:33')}
+${chatMsg('Raka','gue liat lo makin sering pinjam duit ke orang. gue khawatir.','me','11:34')}
+${chatMsg('Bimo','...','them','11:38')}
+${chatMsg('Bimo','<strong>boleh kopi darat ga. gue mau cerita.</strong>','them','11:39')}
+</div>
+<p style="margin-top:12px">Di warung, Bimo akhirnya mengakui: total kerugiannya sudah Rp1,1 juta. Ia sudah berbohong ke ibunya soal uang seminggu penuh.</p>
+<div class="hl b">Ini adalah Bimo yang paling jujur yang pernah Raka lihat.</div>`;
+  },
+  tr:`"Bimo sudah di tahap mengakui. Ini momentum yang langka — harus ditindaklanjuti dengan langkah nyata."`,
+  ti:`"Gue sudah melakukan bagian gue dengan mendengarkan. Keputusan ada di tangan Bimo sendiri."`,
+  fact:`<strong>Motivational Interviewing:</strong> Mengakui masalah adalah langkah pertama pemulihan — tapi tanpa langkah konkret berikutnya, pengakuan itu sering tidak cukup.`,
+  choices:[
+    {txt:'Usul konkret: cari nomor konselor, besok ke BK bersama.',
+     ico:'📋',type:'safe',dx:{m:+10},set:{bimo:'recovering',sinta_knows:true},next:'n5_clean',
+     fb:'Bimo ragu sebentar. Lalu mengangguk. "Lo yang temeni gue ya, Ra."',fbs:[{l:'Kesehatan Mental +10%',c:'var(--grn)'}]},
+    {txt:'Katakan ini keputusannya sendiri. Raka hanya ada untuk mendukung.',
+     sub:'Supportif — tapi tanpa arah konkret.',
+     ico:'🤲',type:'neutral',dx:{m:+4},set:{bimo:'uncertain'},next:'n5_clean',
+     fb:'Bimo keluar lebih tenang — tapi malam itu ia membuka platformnya lagi.',fbs:[{l:'Kesehatan Mental +4%',c:'var(--ylw)'}]},
+  ]
+},
+
+n4_mid:{
+  tag:'BAB 4 — Ulangan & Konsekuensi', ico:'📚',
+  place:'Sekolah · Hari Ulangan', who:'Sinta & Raka',
+  body:`<p>Ulangan Matematika. Nilai Raka turun — akumulasi dari beberapa minggu kurang belajar.</p>
+<p>Sinta melihat lembar nilai yang dibagikan, melirik ke Raka, lalu berkata pelan:</p>
+<p><em>"Ra, kalau mau cerita sesuatu — gue ada."</em></p>
+<div class="hl">Raka membawa kerugian hampir Rp500 ribu yang belum diceritakan ke siapapun.</div>`,
+  tr:`"Nilai gue turun — konsekuensi nyata. Sinta membuka pintu. Ini kesempatan."`,
+  ti:`"Nilai jeblok sekali ini tidak permanen. Gue bisa kejar. Soal utang — nanti dulu."`,
+  fact:`<strong>Pemulihan:</strong> Berhenti dari kecanduan tidak otomatis memulihkan semua yang rusak — nilai dan kepercayaan perlu diperbaiki secara aktif.`,
+  choices:[
+    {txt:'Ceritakan ke Sinta — tentang judi online dan bahwa Raka baru berhenti.',
+     ico:'💬',type:'safe',dx:{m:+12},set:{sinta_knows:true},next:'n5_mid_open',
+     fb:'Sinta mendengarkan tanpa memotong. "Besok kita ke BK ya. Soal nilai juga bisa dibicarakan."',fbs:[{l:'Kesehatan Mental +12%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'"Nggak apa-apa, Sin. Gue handle sendiri."',
+     sub:'Menanggung sendiri terasa lebih aman — tapi lebih berat.',
+     ico:'😶',type:'neutral',dx:{m:-5},next:'n5_mid_alone',
+     fb:'Sinta tidak memaksa. Tapi Raka tahu ia baru menutup pintu yang tidak mudah dibuka lagi.',fbs:[{l:'Kesehatan Mental -5%',c:'var(--ylw)'}]},
+  ]
+},
+
+n4_deep:{
+  tag:'BAB 4 — Titik Kritis', ico:'⚡',
+  place:'Pulang Sekolah · 4 Sore', who:'Notifikasi muncul',
+  body(){
+    return `<p>Pulang sekolah. Nilai ulangan jeblok. Sinta tidak menegur. Bimo ikut tenggelam.</p>
+<p>Di angkot, ponsel Raka bergetar.</p>
+<div class="notif-card">
+  <div class="notif-ico">🎰</div>
+  <div>
+    <div class="notif-app">LUCKY777</div>
+    <div class="notif-txt"><strong>MALAM INI SAJA!</strong> Deposit minimum Rp50.000 dapat bonus Rp200.000. Jackpot sudah 3x keluar hari ini. Jangan sampai ketinggalan!</div>
+    <div class="notif-dismiss" onclick="document.getElementById('notif-el').innerHTML=''">✕ Abaikan notifikasi</div>
+  </div>
+</div>
+<p style="margin-top:12px">Total yang sudah hilang: <strong>Rp850.000</strong>. Tapi notifikasi itu terasa seperti kesempatan terakhir.</p>`;
+  },
+  tr:`"Notifikasi ini dibuat untuk momen seperti ini — saat orang sedang lemah dan sendirian. Ini bukan kesempatan. Ini jebakan."`,
+  ti:`"Bonus Rp200 ribu dari Rp50 ribu. Kalau ini berhasil, gue bisa tutup sebagian besar kerugian malam ini."`,
+  fact:`<strong>Desain Manipulatif:</strong> Notifikasi "malam ini saja" dan "jangan ketinggalan" dirancang untuk mengeksploitasi momen ketika orang sedang rentan secara emosional.`,
+  choices:[
+    {txt:'Abaikan notifikasi. Hubungi Sinta untuk ngobrol.',
+     sub:'Butuh keberanian — Raka belum pernah minta tolong seperti ini.',
+     ico:'📵',type:'safe',dx:{d:-5,m:+10},set:{sinta_knows:true},next:'n5_deep_sinta',
+     fb:'Sinta membalas dalam dua menit: "Lo di mana sekarang, Ra?"',fbs:[{l:'Kesehatan Mental +10%',c:'var(--grn)'}],ach:'helping'},
+    {txt:'Buka aplikasinya. Deposit Rp50 ribu terakhir.',
+     sub:'Bonus Rp200 ribu terasa lebih besar dari logika apapun.',
+     ico:'📱',type:'danger',dx:{d:+20,m:-15},next:'n5_deep_alone',
+     rat:`"Ini bukan keputusan impulsif — ini kalkulasi. Rp50 ribu untuk kemungkinan tutup semua kerugian."`,
+     fb:'Deposit masuk. Bonus tidak muncul seperti yang dijanjikan. Dua puluh menit kemudian saldo Rp0.',fbs:[{l:'Jerat +20%',c:'var(--red)'},{l:'Kesehatan Mental -15%',c:'var(--red)'}]},
+  ],
+  hasTimer: true,
+  timerSec: 12,
+  timerOnExpire: 'danger' // auto-pick danger choice on expire
+},
+
+// ══ BAB 5 ══
+n5_clean:{
+  tag:'BAB 5 — Ibu & Kabar Baik', ico:'🏠',
+  place:'Rumah · Malam', who:'Ibu & Raka',
+  body(){
+    const bimo=S.f.bimo;
+    return `<p>Bu Yati duduk di meja makan, menghitung sesuatu di kertas. Ketika Raka masuk, ia langsung tersenyum.</p>
+<p><em>"Raka, ibu dapat tawaran kerja tambahan bulan depan. Kalau diambil, bisa buat bayar uang semester lo lebih awal."</em></p>
+${bimo==='recovering'?'<div class="hl g">Bimo sedang dalam proses pemulihan. Raka adalah salah satu alasannya. Ada sesuatu yang terasa benar dari posisi itu.</div>':'<div class="hl">Ibu tidak tahu betapa dekatnya Raka dengan keputusan yang bisa menghancurkan kepercayaan ini.</div>'}`;
+  },
+  tr:`"Ibu bekerja keras untuk masa depan gue. Gue nyaris mempertaruhkan itu."`,
+  ti:`"Semuanya baik-baik saja sekarang. Tidak perlu membuka sesuatu yang sudah lewat."`,
+  fact:`<strong>Komunikasi Keluarga:</strong> Remaja yang bisa berbicara terbuka dengan orang tua memiliki risiko kecanduan 40% lebih rendah.`,
+  choices:[
+    {txt:'Ceritakan secara ringkas — bahwa Raka hampir terjebak, tapi memilih keluar.',
+     sub:'Bukan pengakuan dosa — ini memperkuat kepercayaan.',
+     ico:'💬',type:'safe',dx:{m:+10},set:{told_ibu:true},next:'n6_clean',
+     fb:'Bu Yati terdiam sebentar. Lalu: "Makasih udah bilang, Ra. Ibu bangga lo cerita."',fbs:[{l:'Kesehatan Mental +10%',c:'var(--grn)'}]},
+    {txt:'Tersenyum dan bilang semua baik-baik saja.',
+     ico:'🙂',type:'neutral',dx:{m:+3},next:'n6_clean',
+     fb:'Ibu tersenyum balik. Malam itu terasa seperti malam biasa yang seharusnya.',fbs:[{l:'Kesehatan Mental +3%',c:'var(--grn)'}]},
+  ]
+},
+
+n5_mid_open:{
+  tag:'BAB 5 — Ibu Bertanya', ico:'🏠',
+  place:'Rumah · Malam', who:'Ibu menemukan sesuatu',
+  body:`<p>Bu Yati membuka dompetnya. Diam sebentar.</p>
+<p><em>"Raka, uang ibu Rp150 ribu yang di dompet — kamu lihat nggak?"</em></p>
+<p>Raka ingat. Seminggu lalu, sebelum berhenti, ia meminjam uang itu — berniat mengembalikan dari kemenangan yang tidak pernah datang.</p>
+<div class="hl">Ibu bertanya dengan nada yang memberi ruang — bukan menuduh. Ini kesempatan.</div>`,
+  tr:`"Ibu memberi gue ruang untuk jujur. Kebohongan di momen ini akan jauh lebih merusak."`,
+  ti:`"Kalau gue akui, semuanya terbuka. Gue bisa kembalikan diam-diam dari tabungan kecil."`,
+  fact:`<strong>Kepercayaan:</strong> Kepercayaan keluarga rusak perlahan — satu kebohongan kecil demi satu kebohongan kecil.`,
+  choices:[
+    {txt:'"Iya Bu, Raka yang pinjam. Maaf belum bilang. Ini ada Rp150 ribu dari tabungan Raka."',
+     sub:'Mengembalikan sekaligus mengakui.',
+     ico:'💰',type:'safe',dx:{m:+12,d:-5},set:{told_ibu:true},next:'n6_mid',
+     fb:'Bu Yati menerima uangnya. Lalu duduk dan menatap Raka. "Ada yang mau diceritain nggak, Ra?"',fbs:[{l:'Kesehatan Mental +12%',c:'var(--grn)'}]},
+    {txt:'Kembalikan diam-diam nanti — sekarang bilang tidak tahu.',
+     sub:'Uangnya kembali — tapi dengan satu kebohongan baru.',
+     ico:'🙈',type:'danger',dx:{m:-8},next:'n6_mid',
+     rat:`"Gue kembalikan uangnya — itu yang penting. Ibu tidak perlu tahu semua detail."`,
+     fb:'Bu Yati mengangguk. Malam itu terasa seperti sesuatu yang belum selesai.',fbs:[{l:'Kesehatan Mental -8%',c:'var(--red)'}]},
+  ]
+},
+
+n5_mid_alone:{
+  tag:'BAB 5 — Ibu Mencurigai', ico:'🏠',
+  place:'Rumah · Malam', who:'Ibu & Raka',
+  body:`<p>Bu Yati duduk dengan tagihan di tangan. Ia memanggil Raka dengan nada yang berbeda.</p>
+<p><em>"Raka, duduk dulu. Uang ibu Rp200 ribu yang buat bayar listrik — ilang. Kamu tahu nggak?"</em></p>
+<div class="hl r">Raka tahu. Ia mengambilnya tiga hari lalu dalam kepanikan, berniat mengembalikan dari kemenangan yang tidak pernah tiba.</div>`,
+  tr:`"Tidak ada cara yang aman lagi. Satu-satunya pilihan yang tidak memperburuk segalanya adalah kejujuran."`,
+  ti:`"Gue bisa beli waktu — bilang tidak tahu, lalu kembalikan sebelum ketahuan lebih jauh."`,
+  fact:`<strong>Pola Kecanduan:</strong> Mengambil uang keluarga tanpa izin adalah indikator bahwa kecanduan sudah masuk fase serius.`,
+  choices:[
+    {txt:'"Iya Bu. Raka yang ambil. Maafin Raka." Ceritakan semuanya.',
+     ico:'😢',type:'safe',dx:{m:+15,d:-8},set:{told_ibu:true},next:'n6_mid',
+     fb:'Bu Yati menangis. Tapi tidak pergi — menaruh tangannya di atas tangan Raka. "Cerita dari awal, Ra."',fbs:[{l:'Kesehatan Mental +15%',c:'var(--grn)'},{l:'Jerat -8%',c:'var(--grn)'}]},
+    {txt:'"Nggak tau, Bu. Mungkin keselip."',
+     ico:'🙈',type:'danger',dx:{m:-12,d:+12},next:'n6_crisis',
+     rat:`"Kalau gue bisa kembalikan uang itu minggu ini, semuanya beres sendiri tanpa drama."`,
+     fb:'Bu Yati mengangguk pelan — terlalu pelan. Raka tidak berani menatap matanya.',fbs:[{l:'Kesehatan Mental -12%',c:'var(--red)'},{l:'Jerat +12%',c:'var(--red)'}]},
+  ]
+},
+
+n5_deep_sinta:{
+  tag:'BAB 5 — Sinta Mendengar', ico:'💬',
+  place:'Warung · Sore', who:'Sinta & Raka',
+  body(){
+    return `<p>Raka berbicara tidak teratur. Sinta mendengarkan semua. Total kerugian. Uang yang dipinjam. Kebohongan yang menumpuk.</p>
+<div class="chat-wrap">
+${chatMsg('Raka','Sin, gue mau cerita sesuatu. Tapi lo jangan kaget ya.','me','16:45')}
+${chatMsg('Sinta','bilang aja Ra. gue dengerin','them','16:46')}
+${chatMsg('Raka','gue udah hampir dua bulan main judi online. udah rugi hampir 900rb. dan gue baru berhenti kemarin.','me','16:47')}
+${chatMsg('Sinta','...','them','16:52')}
+${chatMsg('Sinta','<strong>makasih udah percaya gue, Ra. serius.</strong>','them','16:52')}
+<div style="text-align:right"><div class="chat-read">✓✓ Dibaca 16:52</div></div>
+</div>
+<div class="hl b">Ketika Raka selesai, Sinta tidak langsung menjawab. Ia memutar gelas tehnya sebentar. Lalu: <em>"Lo udah cerita ke Ibu lo belum?"</em></div>`;
+  },
+  tr:`"Sinta benar. Ibu adalah satu-satunya yang belum tahu — dan yang paling berhak tahu."`,
+  ti:`"Sinta sudah cukup. Gue tidak perlu membuka satu front lagi sekarang."`,
+  fact:`<strong>Support System:</strong> Pemulihan stabil membutuhkan lebih dari satu lapisan dukungan — termasuk keluarga.`,
+  choices:[
+    {txt:'"Belum. Tapi lo bener — gue harus cerita ke Ibu malam ini."',
+     ico:'🏠',type:'safe',dx:{m:+12,d:-8},set:{sinta_knows:true},next:'n5b_ibu',
+     fb:'Sinta mengangguk. "Gue tunggu kabar lo ya." Raka pulang dengan langkah berat tapi tujuan yang jelas.',fbs:[{l:'Kesehatan Mental +12%',c:'var(--grn)'},{l:'Jerat -8%',c:'var(--grn)'}]},
+    {txt:'"Belum. Dan gue rasa Ibu nggak perlu tahu."',
+     ico:'😶',type:'neutral',dx:{m:+5},set:{sinta_knows:true},next:'n6_mid',
+     fb:'Sinta tidak memaksa. Raka merasakan sebagian beban terangkat — tapi tidak semuanya.',fbs:[{l:'Kesehatan Mental +5%',c:'var(--ylw)'}]},
+  ]
+},
+
+n5b_ibu:{
+  tag:'BAB 5 · Lanjutan — Ibu', ico:'🏠',
+  place:'Rumah · Malam', who:'Ibu & Raka',
+  body(){
+    if(isSym())return `<p>Ibu berdiri di dapur. Ketika kamu masuk, dunia sejenak berhenti berputar.</p>
+<p>Kamu mulai berbicara. Dan untuk pertama kalinya dalam berminggu-minggu, kata-katamu terdengar seperti kamu sendiri.</p>
+<div class="hl">Ibu mendengarkan. Ia tidak pergi.</div>`;
+    return `<p>Ibu sedang mencuci piring ketika Raka masuk. Ia melihat wajah putranya dan langsung mematikan keran.</p>
+<p><em>"Raka, ada apa?"</em></p>
+<p>Raka duduk di kursi dapur. Dan mulai berbicara. Semua yang ia ceritakan ke Sinta — ia ulangi. Lebih lambat. Lebih lengkap.</p>
+<div class="hl">Bu Yati mendengarkan tanpa memotong satu kata pun. Wajahnya tidak marah — itu yang membuat Raka justru lebih sulit untuk berhenti menangis.</div>`;
+  },
+  tr:`"Ibu mendengarkan. Ini kesempatan untuk benar-benar jujur — bukan hanya setengah-setengah."`,
+  ti:`"Cukup ceritakan yang penting saja. Tidak perlu semua detail."`,
+  fact:`<strong>Attachment:</strong> Figur orang tua yang merespons dengan penerimaan — bukan hukuman — adalah faktor protektif paling kuat dalam pemulihan remaja.`,
+  choices:[
+    {txt:'Ceritakan semuanya — termasuk total yang hilang.',
+     ico:'😢',type:'safe',dx:{m:+15,d:-10},set:{told_ibu:true},next:'n6_hope',
+     fb:'Bu Yati duduk di sebelah Raka. Ia tidak berkata banyak — hanya: "Makasih udah percaya Ibu, Ra."',fbs:[{l:'Kesehatan Mental +15%',c:'var(--grn)'},{l:'Jerat -10%',c:'var(--grn)'}]},
+    {txt:'Ceritakan — tapi kurangi angka kerugian agar tidak terlalu mengkhawatirkan.',
+     ico:'😶',type:'danger',dx:{m:+5},next:'n6_hope',
+     rat:`"Ibu tidak perlu tahu angka pastinya. Yang penting gue cerita."`,
+     fb:'Ibu memeluk Raka. Tapi ada detail yang disembunyikan — dan itu akan muncul lagi nanti.',fbs:[{l:'Setengah jujur',c:'var(--ylw)'}]},
+  ]
+},
+
+n5_deep_alone:{
+  tag:'BAB 5 — Ibu Tahu', ico:'🏠',
+  place:'Rumah · Malam', who:'Ibu & Raka',
+  body(){
+    if(isSym())return `<p>Ibu duduk di meja makan. Di tangannya ada ponsel. Di layarnya ada angka yang kamu kenal.</p>
+<p>Mesin itu tidak hanya mengambil uangmu. Ia mengambil ruang antara kamu dan orang yang paling percaya padamu.</p>
+<div class="hl r">Tidak ada lagi yang bisa disembunyikan.</div>`;
+    return `<p>Bu Yati duduk di meja makan, ponsel di depannya. <em>"Raka, tadi ada yang telepon. Nomor tidak dikenal. Nanya soal cicilan. Mereka sebut nama kamu."</em></p>
+<p>Debt collector. Raka baru mendaftar pinjol seminggu lalu.</p>
+${receipt([['Pokok pinjaman','Rp1.000.000',''],['Bunga (7 hari × 2%/hari)','Rp140.000','bad'],['Denda keterlambatan','Rp15.000','bad'],['Total tagihan','Rp1.155.000','total bad']],'TAGIHAN PINJOL — JATUH TEMPO BESOK')}
+<div class="hl r">Tidak ada lagi ruang untuk menyembunyikan.</div>`;
+  },
+  tr:`"Tidak ada lagi pilihan untuk bersembunyi. Semakin lama ditunda, semakin besar kerusakannya."`,
+  ti:`"Gue bisa bilang ini salah sambung. Beli waktu satu minggu."`,
+  fact:`<strong>Eskalasi:</strong> Pinjaman online untuk menutupi kerugian judi adalah jalur tercepat menuju krisis finansial yang tidak bisa diselesaikan sendirian.`,
+  choices:[
+    {txt:'Duduk dan ceritakan semuanya — dari awal, tanpa mengurangi.',
+     ico:'😢',type:'safe',dx:{m:+15,d:-10},set:{told_ibu:true},next:'n6_crisis_hope',
+     fb:'Bu Yati mendengarkan hampir satu jam. Tidak marah. Hanya sangat lelah. "Besok kita cari bantuan, Ra. Bersama."',fbs:[{l:'Kesehatan Mental +15%',c:'var(--grn)'},{l:'Jerat -10%',c:'var(--grn)'}]},
+    {txt:'"Itu salah sambung, Bu." Raka berjalan ke kamar.',
+     ico:'🙈',type:'danger',dx:{m:-15,d:+22},next:'n6_crisis',
+     rat:`"Satu minggu. Gue butuh satu kemenangan besar untuk membereskan ini sebelum Ibu tahu semuanya."`,
+     fb:'Bu Yati menatap punggung Raka yang berjalan. Ia tidak meletakkan ponselnya.',fbs:[{l:'Kesehatan Mental -15%',c:'var(--red)'},{l:'Jerat +22%',c:'var(--red)'}]},
+  ]
+},
+
+// ══ BAB 6 ══
+n6_clean:{
+  tag:'BAB 6 — Epilog', ico:'🌤',
+  place:'Beberapa Bulan Kemudian', who:'Dunia yang Berlanjut',
+  body(){
+    const told=S.f.told_ibu, bimo=S.f.bimo;
+    return `<p>Tiga bulan berlalu sejak tawaran pertama Bimo di kantin itu.</p>
+<p>${bimo==='recovering'?'Bimo sudah dua bulan bersih — konselor BK lebih membantu dari yang ia bayangkan. Ia yang bilang sendiri ke Raka.': bimo==='adrift'?'Bimo masih terlihat sesekali di sekolah, tapi jarak antara mereka tidak pernah benar-benar tertutup.':'Bimo masih dalam prosesnya sendiri.'}</p>
+<p>${told?'Bu Yati pernah berkata: <em>"Gue senang lo cerita, Ra. Bukan karena masalahnya — tapi karena lo percaya ke ibu."</em>':'Ibu tidak pernah tahu betapa dekatnya Raka dengan pilihan yang berbeda.'}</p>
+<div class="hl g">Di meja belajarnya, ada satu lembar yang Raka tulis sendiri: catatan tentang semua yang bisa hilang dari satu keputusan kecil. Ia simpan sebagai pengingat.</div>`;
+  },
+  tr:`"Ini bukan cerita tentang menjadi pahlawan. Ini tentang satu keputusan kecil yang dibuat dengan benar."`,
+  ti:`"Gue beruntung. Orang lain mungkin tidak."`,
+  fact:`<strong>Pencegahan:</strong> Setiap orang yang tidak terjebak adalah seseorang yang bisa membantu orang lain keluar.`,
+  choices:[
+    {txt:'Setuju berbagi pengalaman ini ke adik kelas melalui program sekolah.',
+     sub:'Pengalaman Raka bisa menjadi pelindung bagi orang lain.',
+     ico:'📢',type:'safe',dx:{m:+5},next:'__end__',
+     fb:'Raka berbicara di depan 30 adik kelas. Tidak dramatis — hanya jujur. Itu sudah cukup.',fbs:[{l:'Ini adalah akhir terbaik',c:'var(--grn)'}]},
+    {txt:'Simpan pengalaman ini untuk diri sendiri.',
+     ico:'📔',type:'neutral',dx:{m:+3},next:'__end__',
+     fb:'Raka tidak pernah bercerita kepada siapapun. Tapi ia juga tidak pernah lupa.',fbs:[{l:'Pelajaran tersimpan',c:'var(--ylw)'}]},
+  ]
+},
+
+n6_mid:{
+  tag:'BAB 6 — Pemulihan', ico:'🌱',
+  place:'Bulan-Bulan Berikutnya', who:'Raka dan proses yang tidak linear',
+  body(){
+    const sinta=S.f.sinta_knows, bimo=S.f.bimo;
+    return `<p>Pemulihan tidak seperti di film. Ada hari-hari di mana tarikan itu masih ada.</p>
+<p>${sinta?'Sinta sesekali mengirim pesan — bukan soal judi, hanya mengajak mengobrol. Keberadaan sederhana yang terasa berarti.':'Raka menanggung sebagian besar ini sendirian.'}</p>
+<p>${bimo==='protector'?'Bimo ikut proses yang sama. Mengetahui bahwa Bimo juga berjuang membuat Raka merasa tidak sendirian.':'Bimo masih sesekali mengirim screenshot — Raka sudah belajar untuk tidak membukanya.'}</p>
+<div class="hl g">Yang berubah bukan kondisi eksternal — tapi cara Raka merespons tarikan itu. Perlahan. Satu hari dalam satu waktu.</div>`;
+  },
+  tr:`"Pemulihan bukan tentang tidak merasakan tarikan lagi. Ini tentang memilih berbeda ketika tarikan itu datang."`,
+  ti:`"Kalau gue masih merasakan tarikan ini, mungkin gue hanya menunda."`,
+  fact:`<strong>Pemulihan:</strong> Keinginan berjudi bisa muncul kembali berbulan-bulan setelah berhenti. Ini respons neurologis normal — bukan tanda kegagalan.`,
+  choices:[
+    {txt:'Cari konselor — sebagai langkah proaktif, bukan karena krisis.',
+     ico:'📋',type:'safe',dx:{m:+15,d:-10},next:'__end__',
+     fb:'Raka membuat janji pertama dengan konselor. Sesi pertama terasa canggung. Sesi kedua mulai lebih mudah.',fbs:[{l:'Pemulihan aktif dimulai',c:'var(--grn)'}]},
+    {txt:'Terus jalani satu hari per satu hari.',
+     ico:'🦶',type:'neutral',dx:{m:+5},next:'__end__',
+     fb:'Beberapa bulan berlalu. Ada kemajuan yang tidak selalu terlihat — tapi nyata.',fbs:[{l:'Pemulihan bertahap',c:'var(--ylw)'}]},
+  ]
+},
+
+n6_hope:{
+  tag:'BAB 6 — Ada yang Menopang', ico:'🌤',
+  place:'Minggu-Minggu Berikutnya', who:'Raka, Sinta, Ibu',
+  body:`<p>Raka tidak lagi menanggung ini sendirian. Bu Yati menjadi orang pertama yang Raka hubungi ketika tarikan itu datang lagi.</p>
+<p>Sinta menemaninya ke konselor sekolah minggu pertama. Pertemuan itu canggung. Tapi pertemuan kedua sedikit lebih mudah.</p>
+<div class="hl g">Kerugian finansial masih nyata. Nilai yang turun masih harus dikejar. Tapi Raka tahu bahwa tidak ada dari itu yang harus diselesaikan sendirian.</div>`,
+  tr:`"Gue belum keluar dari ini — tapi gue tidak sendirian. Dan itu membuat perbedaan yang tidak bisa diukur."`,
+  ti:`"Gue masih punya banyak yang harus diperbaiki."`,
+  fact:`<strong>Sistem Dukungan:</strong> Dukungan sosial yang aktif adalah faktor terkuat dalam pemulihan jangka panjang.`,
+  choices:[
+    {txt:'Komit penuh untuk pemulihan — hadir setiap sesi, jujur di setiap langkah.',
+     ico:'🌱',type:'safe',dx:{m:+15,d:-15},next:'__end__',
+     fb:'Tiga bulan kemudian: nilai mulai naik. Utang perlahan terlunasi.',fbs:[{l:'Pemulihan penuh dimulai',c:'var(--grn)'}]},
+    {txt:'Jalani konseling tapi sembunyikan sebagian kebenaran dari konselor.',
+     ico:'😶',type:'danger',dx:{m:+5,d:+5},next:'__end__',
+     rat:`"Konselor tidak perlu tahu semuanya. Yang penting gue hadir."`,
+     fb:'Proses berjalan lebih lambat dari seharusnya.',fbs:[{l:'Pemulihan terbatas',c:'var(--ylw)'}]},
+  ]
+},
+
+n6_crisis:{
+  tag:'BAB 6 — Tekanan Memuncak', ico:'⛈',
+  place:'Dua Minggu Kemudian', who:'Raka di titik terbawah',
+  body(){
+    if(isSym())return `<p>Semuanya ada di meja itu. Tagihan. Rekening koran. Rapor.</p>
+<p>Ibu duduk di seberang. Di dunia yang terdistorsi ini, wajahnya adalah satu-satunya hal yang masih terasa nyata.</p>
+<p>Ia tidak marah. Hanya berkata: <em>"Cerita ke ibu. Semua. Sekarang."</em></p>
+<div class="hl r">Tidak ada lagi mesin. Hanya kamu dan suara Ibu yang memintamu kembali.</div>`;
+    return `<p>Debt collector menelepon ke nomor Ibu. Bu Yati memanggil Raka.</p>
+<p>Di meja: tagihan pinjol, rekening koran, dan rapor nilai yang turun drastis.</p>
+${receipt([['Total pinjaman aktif','Rp1.500.000','bad'],['Bunga + denda','Rp320.000','bad'],['Kerugian judi','Rp1.200.000','bad'],['Total kerusakan','Rp3.020.000','total bad']],'REKAP KEUANGAN RAKA')}
+<p style="margin-top:12px">Bu Yati tidak menangis. Hanya duduk dan berkata: <em>"Raka. Cerita ke ibu. Semua. Sekarang."</em></p>`;
+  },
+  tr:`"Ini akhir dari semua yang gue coba sembunyikan. Satu-satunya hal yang bisa gue kendalikan adalah apa yang gue lakukan dari titik ini."`,
+  ti:`"Ini sudah terlalu dalam. Gue tidak tahu bagaimana cara memperbaikinya."`,
+  fact:`<strong>Titik Balik:</strong> Konfrontasi keluarga yang dilakukan dengan niat membantu adalah salah satu titik balik paling efektif dalam pemulihan.`,
+  choices:[
+    {txt:'Duduk dan ceritakan semuanya — dari Bimo di kantin, sampai hari ini.',
+     ico:'😢',type:'safe',dx:{m:+20,d:-15},set:{told_ibu:true},next:'n6_crisis_hope',
+     fb:'Bu Yati mendengarkan dua jam penuh. "Kita selesaikan ini bersama. Tidak ada lagi kebohongan."',fbs:[{l:'Kesehatan Mental +20%',c:'var(--grn)'},{l:'Titik balik yang nyata',c:'var(--grn)'}]},
+    {txt:'Hanya mengakui sebagian — cukup untuk meredakan situasi.',
+     ico:'🙈',type:'danger',dx:{m:-8,d:+10},next:'__end__',
+     rat:`"Mengakui semuanya sekarang akan membuat segalanya jauh lebih buruk."`,
+     fb:'Bu Yati mengetahui bahwa ini belum semuanya. Ia tidak berkata apa-apa.',fbs:[{l:'Setengah jujur',c:'var(--ylw)'}]},
+  ]
+},
+
+n6_crisis_hope:{
+  tag:'BAB 6 — Masih Ada Jalan', ico:'🌱',
+  place:'Setelah Konfrontasi', who:'Langkah Pertama',
+  body(){
+    if(isSym())return `<p>Dunia mulai mendapatkan kembali warnanya — perlahan, tidak sempurna.</p>
+<p>Ibu duduk di sebelahmu di ruang tunggu Puskesmas. Tangannya tidak melepaskan tanganmu.</p>
+<div class="hl b">Di dalam, seorang konselor menunggu. Bukan untuk menghakimi. Hanya untuk mendengarkan.</div>`;
+    return `<p>Sehari setelah konfrontasi, Bu Yati mengantar Raka ke Puskesmas untuk konseling pertama.</p>
+<p>Di ruang tunggu, Raka melihat beberapa orang lain. Tidak ada yang terlihat seperti "pecandu" dalam bayangan selama ini — mereka terlihat seperti orang biasa.</p>
+<p>Konselor menyambut dengan: <em>"Cerita dari mana pun yang nyaman buat kamu."</em></p>
+<div class="hl b">Ini bukan akhir. Ini adalah awal yang sangat tidak nyaman — tapi awal yang nyata.</div>`;
+  },
+  tr:`"Gue di sini bukan karena lemah. Gue di sini karena gue akhirnya memilih untuk tidak menanggung ini sendirian."`,
+  ti:`"Mungkin ini terlalu berlebihan. Mungkin gue bisa selesaikan ini sendiri."`,
+  fact:`<strong>Fakta:</strong> Rata-rata orang membutuhkan 1–3 tahun untuk pulih sepenuhnya dari kecanduan judi. Tapi setiap minggu dengan dukungan memperpendek waktu itu signifikan.`,
+  choices:[
+    {txt:'Ceritakan semuanya kepada konselor — tanpa menyembunyikan detail.',
+     ico:'💬',type:'safe',dx:{m:+15,d:-12},next:'__end__',
+     fb:'Sesi pertama berlangsung 90 menit. Raka keluar dengan kepala sedikit lebih ringan.',fbs:[{l:'Pemulihan dimulai dengan benar',c:'var(--grn)'}]},
+    {txt:'Ceritakan versi yang dipersingkat.',
+     ico:'😶',type:'neutral',dx:{m:+8,d:-4},next:'__end__',
+     fb:'Konselor mendengarkan. Membuat janji berikutnya. Proses dimulai — meski belum sepenuhnya jujur.',fbs:[{l:'Awal yang belum sempurna',c:'var(--ylw)'}]},
+  ]
+},
+
+}; // end NODES
+
+// ══════════════════════
+//  ENDINGS
+// ══════════════════════
+function computeEnd(){
+  const d=S.d,m=S.m,fl=S.f;
+
+  // Kalimat personal berdasarkan pilihan pemain
+  const bimoLine=fl.bimo==='recovering'
+    ?'Bimo — yang pertama kali memperkenalkan semua ini — akhirnya ikut mencari bantuan. Mereka tidak pernah membicarakannya secara langsung setelah itu, tapi ada sesuatu yang berbeda di antara mereka.'
+    :fl.bimo==='protector'
+    ?'Bimo, yang memilih berhenti bersama Raka, menjadi orang yang paling dipercaya untuk bicara jujur.'
+    :fl.bimo==='fallen'
+    ?'Bimo tidak pernah benar-benar keluar. Terakhir Raka dengar, ia masih berjuang dengan sesuatu yang tidak pernah ia ceritakan.'
+    :'Bimo dan Raka menempuh jalan masing-masing setelah semua ini.';
+
+  const sintaLine=fl.sinta_knows
+    ?'Sinta tahu semuanya — dan tidak pernah memperlakukan Raka berbeda setelahnya. Itu sendiri sudah berarti lebih dari yang Raka bayangkan.'
+    :'Sinta tidak pernah tahu apa yang sesungguhnya terjadi. Tapi ia selalu ada di dekatnya — tanpa pernah bertanya lebih jauh.';
+
+  const ibuLine=fl.told_ibu
+    ?'Ibu tahu. Dan justru itulah yang membuat semuanya bisa mulai diperbaiki — satu hari dalam satu waktu.'
+    :'Ibu tidak pernah tahu sepenuhnya. Beban itu masih dibawa Raka sendiri, terlipat rapi di balik senyum sehari-hari.';
+
+  const pathNote=fl.path==='clean'?'Raka menolak sejak awal — sebelum menyentuh satu putaran pun.'
+    :fl.path==='early_out'?'Raka sempat mencoba — tapi berhenti sebelum jatuh terlalu dalam.'
+    :fl.path==='slow_out_clean'?'Raka sempat tergoda, rugi, dan akhirnya memilih berhenti bersama Bimo.'
+    :'';
+
+  if(d<=15&&m>=80)return{emoji:'🌱',title:'Akar yang Kuat',sub:'AKHIR TERBAIK',color:'var(--grn)',
+    text:`${pathNote?pathNote+'<br><br>':''}${bimoLine}<br><br>${sintaLine}<br><br>Ibu tidak pernah tahu betapa dekatnya Raka dengan pilihan yang lain — dan Raka memutuskan untuk menjaga itu, sambil memastikan tidak pernah terulang.<br><br><em>Di meja belajarnya ada selembar catatan kecil: alasan untuk tetap memilih dengan kepala jernih.</em>`,
+    lesson:'Kekuatan terbesar bukan menolak dengan dramatis — tapi bertanya dengan kritis di momen pertama. Nalar adalah senjata yang tidak pernah kehabisan peluru.'};
+
+  if(d<=35&&(fl.told_ibu||fl.sinta_knows)&&m>=60)return{emoji:'🌤',title:'Retak, Lalu Sembuh',sub:'AKHIR BAIK',color:'var(--grn)',
+    text:`Ada keretakan — tapi ada juga perbaikan yang nyata.<br><br>${ibuLine}<br><br>${sintaLine}<br><br>${bimoLine}<br><br>Proses pemulihannya tidak dramatis: membayar utang dari kerja sambilan, mengejar nilai, membangun kembali kepercayaan satu interaksi dalam satu waktu.<br><br><em>"Ibu nggak nuntut kamu sempurna, Raka. Ibu cuma minta kamu jujur."</em>`,
+    lesson:'Kejujuran yang menyakitkan selalu lebih baik dari kebohongan yang nyaman. Hubungan yang bertahan dari kebenaran adalah yang paling berharga.'};
+
+  if(d<=55&&(fl.told_ibu||fl.sinta_knows))return{emoji:'📖',title:'Halaman Baru',sub:'AKHIR MENENGAH',color:'var(--ylw)',
+    text:`Raka jatuh cukup dalam sebelum memilih untuk mencari bantuan.<br><br>${ibuLine}<br><br>${sintaLine}<br><br>${bimoLine}<br><br>Nilai perlahan naik. Utang terlunasi dalam beberapa bulan. Ada yang tidak bisa kembali — tapi lebih banyak yang masih bisa diselamatkan.<br><br><em>Setahun kemudian, Raka menulis esai tentang pengalamannya untuk seleksi beasiswa. Esai itu menang — bukan karena dramatis, tapi karena jujur.</em>`,
+    lesson:'Tidak ada kata terlambat untuk meminta tolong. Setiap hari yang dipilih untuk pulih adalah kemenangan nyata, sekecil apapun langkahnya.'};
+
+  if(d<=70)return{emoji:'🌧',title:'Jatuh, Tapi Masih di Sini',sub:'AKHIR BERAT',color:'var(--ylw)',
+    text:`Total kerugian mendekati Rp2 juta. ${fl.told_ibu?'Ibu tahu — dan itu adalah percakapan paling berat yang pernah ada.':'Ibu tidak tahu sepenuhnya.'}<br><br>${sintaLine}<br><br>${bimoLine}<br><br>Pemulihannya berat dan tidak linear. Ada hari-hari mundur di antara kemajuan yang nyata. Tapi Raka masih di sini — dan itu sudah cukup untuk memulai.<br><br><em>Bahkan di titik ini, masih ada jalan kembali. Hubungi BPKN 153.</em>`,
+    lesson:'Yang menentukan nasib bukan seberapa dalam kamu jatuh — tapi apakah kamu memilih untuk meminta tolong.'};
+
+  if(d<=85)return{emoji:'🌑',title:'Spiral',sub:'AKHIR BURUK',color:'var(--red)',
+    text:`Total kerugian hampir Rp5 juta. Pinjol berbunga tinggi. Debt collector ke rumah.<br><br>${ibuLine}<br><br>${fl.sinta_knows?'Sinta tahu — tapi jarak yang sudah terbentuk terlalu besar untuk dijembatani dengan mudah.':'Sinta tidak pernah tahu. Ia hanya melihat seseorang yang perlahan menghilang.'}<br><br>${bimoLine}<br><br><em>Ini bukan cerita fiktif. Ini terjadi pada jutaan anak muda Indonesia setiap tahun.</em><br><br><strong>Bahkan di titik ini, masih ada jalan kembali. Hubungi BPKN 153.</strong>`,
+    lesson:'Platform judi dirancang oleh algoritma untuk memastikan rumah selalu menang. Tidak ada sistem, tidak ada pola, tidak ada "satu kali lagi" yang benar-benar terakhir.'};
+
+  return{emoji:'⛓',title:'Terjebak',sub:'AKHIR TERBURUK',color:'var(--red)',
+    text:`Hampir Rp8 juta utang. Putus sekolah. Bu Yati meminjam ke sana-sini. Rumah yang dulu hangat kini penuh diam.<br><br>${bimoLine}<br><br>${fl.sinta_knows?'Sinta tahu — tapi bahkan ia tidak tahu harus berbuat apa.':'Sinta tidak pernah tahu.'}<br><br><em>Tapi bahkan di titik ini — masih ada jalan kembali. Pelan, menyakitkan, dan nyata.</em><br><br><strong>Hubungi BPKN 153 atau Into The Light Indonesia.</strong>`,
+    lesson:'Kecanduan adalah kondisi neurobiologis yang bisa diobati. Mencari bantuan bisa mengubah segalanya.'};
+}
+
+// ══════════════════════
+//  RENDER
+// ══════════════════════
+function renderNode(id){
+  clearTimerEl();
+  const node=N[id];
+  if(!node){showEnd();return;}
+
+  document.getElementById('hud-tag').textContent=node.tag;
+  document.getElementById('s-ico').textContent=node.ico;
+  document.getElementById('s-place').textContent=node.place;
+  document.getElementById('s-who').textContent=node.who;
+
+  // Body
+  let body=typeof node.body==='function'?node.body():node.body||'';
+  // Symbolic mode prefix
+  if(isSym()&&node.sym_txt){
+    body=`<p style="font-family:'Fraunces',serif;font-style:italic;color:#f0a0a0;margin-bottom:12px">${node.sym_txt}</p>`+body;
+  }
+  document.getElementById('s-body').innerHTML=body;
+
+  // Thought
+  const imp=isImp(),deep=isDeep(),sym=isSym();
+  const tt=imp?(node.ti||node.tr):(node.tr||node.ti);
+  const tm=imp?(deep?'im deep':'im'):'rm';
+  document.getElementById('thought-el').innerHTML=`
+    <div class="thought ${tm}">
+      <div class="th-ico">${sym?'🌀':imp?'😤':'🧠'}</div>
+      <div>
+        <div class="th-lbl">${sym?'Distorsi Aktif':imp?'Pikiran Raka — Impulsif':'Pikiran Raka — Rasional'}</div>
+        <div class="th-txt">${tt}</div>
+      </div>
+    </div>`;
+
+  document.getElementById('rat-el').innerHTML='';
+  document.getElementById('notif-el').innerHTML='';
+
+  // Choices
+  const choices=typeof node.choices==='function'?node.choices():node.choices;
+  const cw=document.getElementById('cwrap-el');
+  cw.innerHTML='';
+  choices.forEach((c,i)=>{
+    const btn=document.createElement('button');
+    btn.className=`cbtn ${c.type}`;
+    btn.innerHTML=`<span class="ci">${c.ico}</span><span class="ctxt"><span>${c.txt}</span>${c.sub?`<span class="csub">${c.sub}</span>`:''}</span>`;
+    // Use onclick for max mobile compat
+    btn.onclick=()=>pick(c);
+    cw.appendChild(btn);
+  });
+
+  document.getElementById('fact-el').innerHTML=node.fact?`<div class="fact">${node.fact}</div>`:'';
+
+  updateStats();
+  save(id);
+
+  // Timer for special nodes
+  if(node.hasTimer){
+    const dangerChoice=choices.find(c=>c.type==='danger');
+    if(dangerChoice){
+      startTimer(node.timerSec,()=>{
+        // auto-pick the danger choice on expire
+        showFb(`Raka tidak sempat berpikir — impuls mengalahkan nalar. Ia menekan tombol itu.`, [{l:'Keputusan diambil oleh impuls',c:'var(--red)'}]);
+        applyD(dangerChoice.dx||{});
+        if(dangerChoice.set)Object.assign(S.f,dangerChoice.set);
+        if(dangerChoice.ach)unlockAch(dangerChoice.ach);
+        updateStats();
+        setTimeout(()=>{hideFb();renderNode(dangerChoice.next);},2400);
+      });
+    }
+  }
+
+  const sc=document.getElementById('scard');
+  sc.style.animation='none';sc.offsetHeight;sc.style.animation='rise .38s ease';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function pick(c){
+  clearTimerEl();
+  document.querySelectorAll('.cbtn').forEach(b=>b.onclick=null);
+
+  if(c.set)Object.assign(S.f,c.set);
+  applyD(c.dx||{});
+
+  // Achievements
+  if(c.ach)unlockAch(c.ach);
+  if(c.type==='safe'){
+    cleanStreak++;
+    if(cleanStreak>=3)unlockAch('clean_day');
+  } else {
+    cleanStreak=0;
+  }
+  if(S.f.told_ibu||S.f.sinta_knows)unlockAch('helping');
+
+  if(c.rat){
+    document.getElementById('rat-el').innerHTML=`
+      <div class="ratbox">
+        <span style="font-size:15px;flex-shrink:0">💭</span>
+        <div><div class="rb-lbl">Raka membenarkan dirinya sendiri</div>
+        <div class="rb-txt">"${c.rat}"</div></div>
+      </div>`;
+  }
+
+  updateStats();
+  showFb(c.fb,c.fbs||[]);
+  setTimeout(()=>{
+    hideFb();
+    if(c.next==='__end__')showEnd();
+    else renderNode(c.next);
+  },2400);
+}
+
+// ══════════════════════
+//  FEEDBACK
+// ══════════════════════
+function showFb(txt,stats){
+  document.getElementById('fbm').textContent=txt;
+  document.getElementById('fbss').innerHTML=stats.map(s=>`<div class="fbs" style="color:${s.c}">${s.l}</div>`).join('');
+  document.getElementById('fbo').classList.add('on');
+}
+function hideFb(){document.getElementById('fbo').classList.remove('on')}
+
+// ══════════════════════
+//  END SCREEN
+// ══════════════════════
+function showEnd(){
+  clearSave();
+  const e=computeEnd();
+  showScr('scr-end');
+  document.getElementById('e-hero').innerHTML=`
+    <div class="eemoji">${e.emoji}</div>
+    <div class="etitle" style="color:${e.color}">${e.title}</div>
+    <div class="esub">${e.sub}</div>`;
+  const achHtml=Object.values(ACH).map(a=>`
+    <div class="ach-item ${a.u?'':'locked'}">
+      <div class="ai-ico">${a.ico}</div>
+      <div><div class="ai-name">${a.name}</div><div class="ai-desc">${a.u?a.desc:'???'}</div></div>
+    </div>`).join('');
+  document.getElementById('e-card').innerHTML=`
+    <p class="etxt">${e.text}</p>
+    <div class="lcard"><div class="llbl">📌 Pelajaran</div><div class="ltxt">${e.lesson}</div></div>
+    <div>
+      <div style="font-size:10px;text-transform:uppercase;letter-spacing:.1em;color:var(--mu);margin-bottom:8px">Statistik Akhir</div>
+      <div class="sfin">
+        ${[{l:'🧠 Kesehatan Mental',v:S.m,inv:false},{l:'⚠ Kedalaman Jerat',v:S.d,inv:true}].map(s=>{
+          const c=s.inv?(s.v<35?'var(--grn)':s.v<65?'var(--ylw)':'var(--red)'):(s.v>65?'var(--grn)':s.v>35?'var(--ylw)':'var(--red)');
+          return `<div class="sfi"><div class="sfil">${s.l}</div><div class="sfiv" style="color:${c}">${Math.round(s.v)}%</div></div>`;
+        }).join('')}
+      </div>
+    </div>
+    <div class="ach-end"><div class="ach-end-t">🏆 Achievement</div><div class="ach-list">${achHtml}</div></div>`;
+  window.scrollTo({top:0,behavior:'smooth'});
+  // Reset theme
+  applyTheme(100);
+}
+
+// ══════════════════════
+//  NAV
+// ══════════════════════
+function showScr(id){document.querySelectorAll('.scr').forEach(s=>s.classList.remove('on'));document.getElementById(id).classList.add('on')}
+function startGame(){S.d=0;S.m=100;S.f={};cleanStreak=0;applyTheme(100);showScr('scr-game');renderNode('n1')}
+function restart(){applyTheme(100);showScr('scr-title');renderAchPrev()}
+
+// ══════════════════════
+//  INIT
+// ══════════════════════
+loadAch();renderAchPrev();
+</script>
+</body>
+</html>
